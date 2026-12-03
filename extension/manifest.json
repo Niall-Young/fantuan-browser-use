@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Quick BU",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Silent, Tab-Group-isolated browser automation bridge for AI agents (no remote-debugging modal dialogs).",
   "permissions": [
     "tabs",
