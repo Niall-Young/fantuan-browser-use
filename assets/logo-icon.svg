@@ -1,20 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <!-- Quick BU — Chrome Extension App Icon (Light & Dark Toolbar Safe) -->
-  <rect x="4" y="4" width="92" height="92" rx="22" fill="#0F172A" />
-  <rect x="5" y="5" width="90" height="90" rx="21" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2" />
-  <!-- Razor-sharp white cursor mark -->
-  <path
-    d="M26 22 L76 45 L51 53.5 L41.5 78 Z"
-    fill="#FFFFFF"
-    stroke="#FFFFFF"
-    stroke-width="2.5"
-    stroke-linejoin="round"
-  />
-  <!-- Electric blue velocity tail -->
-  <path
-    d="M54 57.5 L75 78.5 L62.5 78.5 L49.5 65.5 Z"
-    fill="#3B82F6"
-  />
-  <!-- Active agent signal node -->
-  <circle cx="73" cy="27" r="5" fill="#3B82F6" />
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="#FFFFFF" />
+  <rect x="4.75" y="4.75" width="90.5" height="90.5" rx="21.25" stroke="#0F172A" stroke-opacity="0.08" stroke-width="1.5" />
+  <g transform="translate(50 50) scale(0.86) translate(-50 -50)">
+    <g fill="#82B6FF">
+      <rect x="19.5" y="32.2" width="18.5" height="7.6" rx="3.8" />
+      <rect x="10.5" y="46.2" width="29.0" height="7.6" rx="3.8" />
+      <rect x="21.5" y="60.2" width="20.5" height="7.6" rx="3.8" />
+    </g>
+    <path
+      d="M 41.63 27.37
+         A 7.5 7.5 0 0 1 53.63 20.10
+         L 85.71 45.28
+         A 6.0 6.0 0 0 1 82.00 56.00
+         L 75.00 56.00
+         Q 66.50 56.00 64.76 64.32
+         L 62.37 75.73
+         A 6.0 6.0 0 0 1 50.60 75.60
+         Z"
+      fill="#1268FF"
+    />
+  </g>
 </svg>

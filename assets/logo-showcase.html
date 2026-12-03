@@ -293,18 +293,21 @@
   <script>
     const VARIANTS = [
       {
-        id: "01-velocity-cursor",
+        id: "01-speed-cursor",
         index: "VARIANT 01",
-        tag: "默认已应用",
-        name: "Velocity Cursor · 极速指针",
-        pattern: "Geometric Cursor + Accent Shard",
+        tag: "当前官方 LOGO",
+        name: "Speed Cursor · 极速指针",
+        pattern: "Rounded Tangent Cursor + Speed Trails",
         rationale:
-          "以锋利几何光标代表 Browser Use 自动化，右下方电光蓝切面与脉冲节点象征高速静默执行；在 16px 工具栏尺寸下轮廓极具辨识度。",
+          "基于你的视觉稿进行数学圆弧切线重绘，拉高纵横比、收紧三条速度拖尾间距，消除偏扁感，在 16px 到 512px 下均保持圆润锐利的视觉张力。",
         svg: `
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-            <path d="M22 18 L80 44 L51 54 L40 82 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
-            <path d="M54 58 L78 82 L64 82 L49 67 Z" fill="#2563EB" />
-            <circle cx="77" cy="24" r="5" fill="#2563EB" />
+            <g fill="#82B6FF">
+              <rect x="19.5" y="32.2" width="18.5" height="7.6" rx="3.8" />
+              <rect x="10.5" y="46.2" width="29.0" height="7.6" rx="3.8" />
+              <rect x="21.5" y="60.2" width="20.5" height="7.6" rx="3.8" />
+            </g>
+            <path d="M 41.63 27.37 A 7.5 7.5 0 0 1 53.63 20.10 L 85.71 45.28 A 6.0 6.0 0 0 1 82.00 56.00 L 75.00 56.00 Q 66.50 56.00 64.76 64.32 L 62.37 75.73 A 6.0 6.0 0 0 1 50.60 75.60 Z" fill="#1268FF" />
           </svg>
         `,
       },
