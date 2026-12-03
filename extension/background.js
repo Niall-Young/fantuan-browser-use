@@ -1,4 +1,5 @@
 import { resolveJavaScriptDialogAction } from "./dialog-policy.js";
+import { createAgentTabActionTracker } from "./tab-policy.js";
 import {
   DEFAULT_SHOW_CURSOR,
   buildCursorActionExpression,
@@ -238,6 +239,16 @@ const fileChooserWaiters = new Map(); // tabId -> { resolve, reject, timer }
 const tabDialogs = new Map(); // tabId -> Array<{ type, message, url, handled, ts }>
 const recentOpenedTabs = new Map(); // openerTabId -> Array<{ tabId, url }>
 const lastUserActiveTabByWindow = new Map(); // windowId -> tabId
+const agentTabActions = createAgentTabActionTracker();
+
+async function withAgentTabAction(tabId, fn) {
+  agentTabActions.begin(tabId);
+  try {
+    return await fn();
+  } finally {
+    agentTabActions.end(tabId);
+  }
+}
 
 function recordDialog(tabId, entry) {
   const list = tabDialogs.get(tabId) || [];
@@ -328,6 +339,7 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
 
 chrome.tabs.onCreated.addListener((tab) => {
   if (tab?.openerTabId == null || tab.id == null) return;
+  if (!agentTabActions.isActive(tab.openerTabId)) return;
   chrome.tabs
     .get(tab.openerTabId)
     .then(async (opener) => {
@@ -359,6 +371,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   tabRefMaps.delete(tabId);
   tabDialogs.delete(tabId);
   recentOpenedTabs.delete(tabId);
+  agentTabActions.clear(tabId);
   for (const [winId, activeId] of lastUserActiveTabByWindow.entries()) {
     if (activeId === tabId) {
       lastUserActiveTabByWindow.delete(winId);
@@ -1319,22 +1332,26 @@ async function handleAction(action, params) {
 
     case "click": {
       const { tab } = await resolveSessionTab(session, params.tabId);
-      const coords = await resolveTargetCoords(tab.id, params);
-      await clickAt(tab.id, coords.x, coords.y, params.button || "left", params.clickCount || 1);
-      const outcome = await summarizePostAction(tab.id, tab.url, tab.title);
-      return { tabId: tab.id, clicked: coords, ...outcome };
+      return withAgentTabAction(tab.id, async () => {
+        const coords = await resolveTargetCoords(tab.id, params);
+        await clickAt(tab.id, coords.x, coords.y, params.button || "left", params.clickCount || 1);
+        const outcome = await summarizePostAction(tab.id, tab.url, tab.title);
+        return { tabId: tab.id, clicked: coords, ...outcome };
+      });
     }
 
     case "hover": {
       const { tab } = await resolveSessionTab(session, params.tabId);
-      const coords = await resolveTargetCoords(tab.id, params);
-      await showCursorAction(tab.id, { x: coords.x, y: coords.y, action: "hover" });
-      await cdp(tab.id, "Input.dispatchMouseEvent", {
-        type: "mouseMoved",
-        x: coords.x,
-        y: coords.y,
+      return withAgentTabAction(tab.id, async () => {
+        const coords = await resolveTargetCoords(tab.id, params);
+        await showCursorAction(tab.id, { x: coords.x, y: coords.y, action: "hover" });
+        await cdp(tab.id, "Input.dispatchMouseEvent", {
+          type: "mouseMoved",
+          x: coords.x,
+          y: coords.y,
+        });
+        return { tabId: tab.id, hovered: coords };
       });
-      return { tabId: tab.id, hovered: coords };
     }
 
     case "select": {
@@ -1342,84 +1359,90 @@ async function handleAction(action, params) {
       if (params.value === undefined || params.value === null) {
         throw new Error("Missing option value or label to select");
       }
-      const backendNodeId = await resolveBackendNodeId(tab.id, {
-        ref: params.ref,
-        selector: params.selector,
+      return withAgentTabAction(tab.id, async () => {
+        const backendNodeId = await resolveBackendNodeId(tab.id, {
+          ref: params.ref,
+          selector: params.selector,
+        });
+        const resolved = await cdp(tab.id, "DOM.resolveNode", { backendNodeId });
+        const objectId = resolved?.object?.objectId;
+        if (!objectId) {
+          throw new Error("Unable to resolve target <select> element");
+        }
+        const call = await cdp(tab.id, "Runtime.callFunctionOn", {
+          objectId,
+          arguments: [{ value: String(params.value) }],
+          returnByValue: true,
+          functionDeclaration: `function(target) {
+            if (!this || this.tagName !== "SELECT") {
+              throw new Error("Target element is not a <select>");
+            }
+            const opts = Array.from(this.options || []);
+            const match =
+              opts.find((o) => o.value === target) ||
+              opts.find((o) => (o.textContent || "").trim() === target) ||
+              opts.find((o) => (o.textContent || "").trim().toLowerCase() === target.toLowerCase());
+            if (!match) {
+              throw new Error("Option not found: " + target);
+            }
+            this.value = match.value;
+            match.selected = true;
+            this.dispatchEvent(new Event("input", { bubbles: true }));
+            this.dispatchEvent(new Event("change", { bubbles: true }));
+            return { value: match.value, label: (match.textContent || "").trim() };
+          }`,
+        });
+        if (call?.exceptionDetails) {
+          const text =
+            call.exceptionDetails.exception?.description ||
+            call.exceptionDetails.text ||
+            "Select failed";
+          throw new Error(text);
+        }
+        return { tabId: tab.id, selected: call?.result?.value || null };
       });
-      const resolved = await cdp(tab.id, "DOM.resolveNode", { backendNodeId });
-      const objectId = resolved?.object?.objectId;
-      if (!objectId) {
-        throw new Error("Unable to resolve target <select> element");
-      }
-      const call = await cdp(tab.id, "Runtime.callFunctionOn", {
-        objectId,
-        arguments: [{ value: String(params.value) }],
-        returnByValue: true,
-        functionDeclaration: `function(target) {
-          if (!this || this.tagName !== "SELECT") {
-            throw new Error("Target element is not a <select>");
-          }
-          const opts = Array.from(this.options || []);
-          const match =
-            opts.find((o) => o.value === target) ||
-            opts.find((o) => (o.textContent || "").trim() === target) ||
-            opts.find((o) => (o.textContent || "").trim().toLowerCase() === target.toLowerCase());
-          if (!match) {
-            throw new Error("Option not found: " + target);
-          }
-          this.value = match.value;
-          match.selected = true;
-          this.dispatchEvent(new Event("input", { bubbles: true }));
-          this.dispatchEvent(new Event("change", { bubbles: true }));
-          return { value: match.value, label: (match.textContent || "").trim() };
-        }`,
-      });
-      if (call?.exceptionDetails) {
-        const text =
-          call.exceptionDetails.exception?.description ||
-          call.exceptionDetails.text ||
-          "Select failed";
-        throw new Error(text);
-      }
-      return { tabId: tab.id, selected: call?.result?.value || null };
     }
 
     case "type":
     case "fill": {
       const { tab } = await resolveSessionTab(session, params.tabId);
       const text = params.text ?? "";
-      if (params.ref || params.selector) {
-        try {
-          const backendNodeId = await resolveBackendNodeId(tab.id, {
-            ref: params.ref,
-            selector: params.selector,
-          });
-          await cdp(tab.id, "DOM.focus", { backendNodeId });
-        } catch {
-          // fallback to coordinate click below
+      return withAgentTabAction(tab.id, async () => {
+        if (params.ref || params.selector) {
+          try {
+            const backendNodeId = await resolveBackendNodeId(tab.id, {
+              ref: params.ref,
+              selector: params.selector,
+            });
+            await cdp(tab.id, "DOM.focus", { backendNodeId });
+          } catch {
+            // fallback to coordinate click below
+          }
         }
-      }
-      if (params.ref || params.selector || (typeof params.x === "number" && typeof params.y === "number")) {
-        const coords = await resolveTargetCoords(tab.id, params);
-        await clickAt(tab.id, coords.x, coords.y);
-      }
-      if (action === "fill" || params.clear) {
-        // Use platform-appropriate select-all (Ctrl+A on macOS moves cursor to line start instead of selecting all)
-        const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgent || "");
-        await dispatchKeyCombo(tab.id, isMac ? "Meta+a" : "Control+a");
-        await dispatchKeyCombo(tab.id, "Backspace");
-      }
-      if (text.length > 0) {
-        await cdp(tab.id, "Input.insertText", { text: String(text) });
-      }
-      return { tabId: tab.id, typedLength: String(text).length };
+        if (params.ref || params.selector || (typeof params.x === "number" && typeof params.y === "number")) {
+          const coords = await resolveTargetCoords(tab.id, params);
+          await clickAt(tab.id, coords.x, coords.y);
+        }
+        if (action === "fill" || params.clear) {
+          // Use platform-appropriate select-all (Ctrl+A on macOS moves cursor to line start instead of selecting all)
+          const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgent || "");
+          await dispatchKeyCombo(tab.id, isMac ? "Meta+a" : "Control+a");
+          await dispatchKeyCombo(tab.id, "Backspace");
+        }
+        if (text.length > 0) {
+          await cdp(tab.id, "Input.insertText", { text: String(text) });
+        }
+        return { tabId: tab.id, typedLength: String(text).length };
+      });
     }
 
     case "press": {
       const { tab } = await resolveSessionTab(session, params.tabId);
-      await dispatchKeyCombo(tab.id, params.key);
-      const outcome = await summarizePostAction(tab.id, tab.url, tab.title);
-      return { tabId: tab.id, key: params.key, ...outcome };
+      return withAgentTabAction(tab.id, async () => {
+        await dispatchKeyCombo(tab.id, params.key);
+        const outcome = await summarizePostAction(tab.id, tab.url, tab.title);
+        return { tabId: tab.id, key: params.key, ...outcome };
+      });
     }
 
     case "scroll": {
@@ -1467,8 +1490,10 @@ async function handleAction(action, params) {
 
     case "eval": {
       const { tab } = await resolveSessionTab(session, params.tabId);
-      const value = await evalInTab(tab.id, params.expression);
-      return { tabId: tab.id, value };
+      return withAgentTabAction(tab.id, async () => {
+        const value = await evalInTab(tab.id, params.expression);
+        return { tabId: tab.id, value };
+      });
     }
 
     case "screenshot": {
@@ -1562,33 +1587,35 @@ async function handleAction(action, params) {
       }
 
       if (params.trigger) {
-        await cdp(tab.id, "Page.setInterceptFileChooserDialog", { enabled: true });
-        try {
-          const chooserPromise = waitForFileChooser(tab.id, params.timeoutMs || 8_000);
-          const triggerParams = params.trigger.startsWith("@")
-            ? { ref: params.trigger }
-            : { selector: params.trigger };
-          const coords = await resolveTargetCoords(tab.id, triggerParams);
-          await clickAt(tab.id, coords.x, coords.y);
-          const event = await chooserPromise;
-          if (!event?.backendNodeId) {
-            throw new Error("File chooser opened without a backendNodeId");
+        return withAgentTabAction(tab.id, async () => {
+          await cdp(tab.id, "Page.setInterceptFileChooserDialog", { enabled: true });
+          try {
+            const chooserPromise = waitForFileChooser(tab.id, params.timeoutMs || 8_000);
+            const triggerParams = params.trigger.startsWith("@")
+              ? { ref: params.trigger }
+              : { selector: params.trigger };
+            const coords = await resolveTargetCoords(tab.id, triggerParams);
+            await clickAt(tab.id, coords.x, coords.y);
+            const event = await chooserPromise;
+            if (!event?.backendNodeId) {
+              throw new Error("File chooser opened without a backendNodeId");
+            }
+            await cdp(tab.id, "DOM.setFileInputFiles", {
+              files,
+              backendNodeId: event.backendNodeId,
+            });
+            return {
+              tabId: tab.id,
+              mode: "intercept",
+              trigger: params.trigger,
+              files,
+            };
+          } finally {
+            await cdp(tab.id, "Page.setInterceptFileChooserDialog", {
+              enabled: false,
+            }).catch(() => {});
           }
-          await cdp(tab.id, "DOM.setFileInputFiles", {
-            files,
-            backendNodeId: event.backendNodeId,
-          });
-          return {
-            tabId: tab.id,
-            mode: "intercept",
-            trigger: params.trigger,
-            files,
-          };
-        } finally {
-          await cdp(tab.id, "Page.setInterceptFileChooserDialog", {
-            enabled: false,
-          }).catch(() => {});
-        }
+        });
       }
 
       const backendNodeId = await resolveBackendNodeId(tab.id, {
@@ -1608,8 +1635,10 @@ async function handleAction(action, params) {
 
     case "cdp": {
       const { tab } = await resolveSessionTab(session, params.tabId);
-      const res = await cdp(tab.id, params.method, params.cdpParams || {});
-      return { tabId: tab.id, result: res };
+      return withAgentTabAction(tab.id, async () => {
+        const res = await cdp(tab.id, params.method, params.cdpParams || {});
+        return { tabId: tab.id, result: res };
+      });
     }
 
     default:
