@@ -6,6 +6,6 @@ runCli(process.argv.slice(2))
     process.exit(code);
   })
   .catch((err) => {
-    console.error(`[fantuan-browser] ${err.message}`);
+    console.error(`[quick-bu] ${err.message}`);
     process.exit(1);
   });

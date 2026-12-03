@@ -86,11 +86,11 @@ test("isNewTabUrl matches browser new tab pages", () => {
   assert.equal(isNewTabUrl("about:blank"), false);
 });
 
-test("shouldUngroupCreatedTab ungroups standalone New Tabs auto-placed in Fantuan group", () => {
+test("shouldUngroupCreatedTab ungroups standalone New Tabs auto-placed in Quick BU group", () => {
   assert.equal(
     shouldUngroupCreatedTab(
       { pendingUrl: "chrome://newtab/" },
-      { inFantuanGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
+      { inQuickBuGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
     ),
     true
   );
@@ -99,18 +99,18 @@ test("shouldUngroupCreatedTab ungroups standalone New Tabs auto-placed in Fantua
   assert.equal(
     shouldUngroupCreatedTab(
       { openerTabId: 12, pendingUrl: "chrome://newtab/" },
-      { inFantuanGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
+      { inQuickBuGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
     ),
     true
   );
 });
 
-test("shouldUngroupCreatedTab preserves agent tabs, normal user links, and non-Fantuan groups", () => {
+test("shouldUngroupCreatedTab preserves agent tabs, normal user links, and non-Quick BU groups", () => {
   // Agent-created tab
   assert.equal(
     shouldUngroupCreatedTab(
       { url: "about:blank" },
-      { inFantuanGroup: true, isAgentCreated: true, isAgentOpenerActive: false }
+      { inQuickBuGroup: true, isAgentCreated: true, isAgentOpenerActive: false }
     ),
     false
   );
@@ -119,25 +119,25 @@ test("shouldUngroupCreatedTab preserves agent tabs, normal user links, and non-F
   assert.equal(
     shouldUngroupCreatedTab(
       { openerTabId: 12, pendingUrl: "https://example.com/popup" },
-      { inFantuanGroup: true, isAgentCreated: false, isAgentOpenerActive: true }
+      { inQuickBuGroup: true, isAgentCreated: false, isAgentOpenerActive: true }
     ),
     false
   );
 
-  // Normal link manually clicked inside a Fantuan tab
+  // Normal link manually clicked inside a Quick BU tab
   assert.equal(
     shouldUngroupCreatedTab(
       { openerTabId: 12, pendingUrl: "https://example.com/article" },
-      { inFantuanGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
+      { inQuickBuGroup: true, isAgentCreated: false, isAgentOpenerActive: false }
     ),
     false
   );
 
-  // Non-Fantuan group is never touched
+  // Non-Quick BU group is never touched
   assert.equal(
     shouldUngroupCreatedTab(
       { pendingUrl: "chrome://newtab/" },
-      { inFantuanGroup: false, isAgentCreated: false, isAgentOpenerActive: false }
+      { inQuickBuGroup: false, isAgentCreated: false, isAgentOpenerActive: false }
     ),
     false
   );

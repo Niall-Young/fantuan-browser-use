@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick BU — Logo Identity Showcase</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --mark-primary: #0f172a;
+      --mark-accent: #2563eb;
+      --mark-green: #10b981;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --mark-primary: #f8fafc;
+      --mark-accent: #3b82f6;
+      --mark-green: #34d399;
+      --badge-bg: rgba(59, 130, 246, 0.16);
+      --badge-text: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 48px 24px 80px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+      max-width: 600px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .index {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .stage {
+      height: 196px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage svg {
+      width: 112px;
+      height: 112px;
+      color: var(--mark-primary);
+      transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .card:hover .stage svg {
+      transform: scale(1.06);
+    }
+
+    .sizes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+
+    .sizes-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .size-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .size-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .size-box span {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .icon-tile {
+      border-radius: 22%;
+      background: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12%;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .icon-tile svg {
+      width: 100%;
+      height: 100%;
+      color: #ffffff;
+    }
+
+    .meta h2 {
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .meta p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pattern-name {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .download-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .download-btn:hover {
+      background: var(--badge-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Brand Identity Exploration · 6 Variants</div>
+        <h1>Quick BU — Logo Showcase</h1>
+        <p class="subtitle">
+          极简几何 · 科技锋利感 · 高对比黑白 + 单一点缀色。所有方案均在 <code>100×100</code> 网格下构建，并验证 <code>16px</code> Chrome 扩展小图标清晰度。
+        </p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="themeToggle">切换深 / 浅色预览</button>
+      </div>
+    </header>
+
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <script>
+    const VARIANTS = [
+      {
+        id: "01-velocity-cursor",
+        index: "VARIANT 01",
+        tag: "默认已应用",
+        name: "Velocity Cursor · 极速指针",
+        pattern: "Geometric Cursor + Accent Shard",
+        rationale:
+          "以锋利几何光标代表 Browser Use 自动化，右下方电光蓝切面与脉冲节点象征高速静默执行；在 16px 工具栏尺寸下轮廓极具辨识度。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M22 18 L80 44 L51 54 L40 82 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+            <path d="M54 58 L78 82 L64 82 L49 67 Z" fill="#2563EB" />
+            <circle cx="77" cy="24" r="5" fill="#2563EB" />
+          </svg>
+        `,
+      },
+      {
+        id: "02-tab-bolt",
+        index: "VARIANT 02",
+        tag: "产品直觉",
+        name: "Tab Bolt · 标签闪电",
+        pattern: "Browser Tab + Negative-Space Bolt",
+        rationale:
+          "外框抽象自 Chrome Tab Group 标签页，中央以一道锋利电光蓝闪电贯穿，直观传达“快速（Quick）+ 标签页隔离（BU）”核心定位。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M16 32 C16 25.4 21.4 20 28 20 H44 L52 30 H78 C81.3 30 84 32.7 84 36 V72 C84 76.4 80.4 80 76 80 H24 C19.6 80 16 76.4 16 72 Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" />
+            <path d="M55 37 L38 57 H50 L45 73 L63 52 H51 Z" fill="#2563EB" />
+          </svg>
+        `,
+      },
+      {
+        id: "03-q-slash",
+        index: "VARIANT 03",
+        tag: "字母徽标",
+        name: "Q-Vector · Q 切线徽标",
+        pattern: "Architectural Monogram + Arrow",
+        rationale:
+          "厚重精准的几何圆环构成字母 Q，右下角以 45° 锐角电光蓝向量箭头切出负空间，兼顾品牌首字母记忆与极速执行感。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M77.5 54 A28 28 0 1 1 54 22.5" stroke="currentColor" stroke-width="11" stroke-linecap="round" />
+            <path d="M53 53 L83 83" stroke="#2563EB" stroke-width="11" stroke-linecap="round" />
+            <circle cx="72" cy="28" r="6" fill="#2563EB" />
+          </svg>
+        `,
+      },
+      {
+        id: "04-silent-stack",
+        index: "VARIANT 04",
+        tag: "后台隔离",
+        name: "Silent Stack · 静默双层",
+        pattern: "Offset Tab Layers + Status Dot",
+        rationale:
+          "双层错位卡片象征后台静默运行的 Agent 标签组，不干扰前台主窗口；翠绿脉冲圆点呼应扩展连接就绪（ON）状态。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <rect x="28" y="16" width="54" height="44" rx="9" stroke="currentColor" stroke-width="4.5" opacity="0.35" />
+            <rect x="18" y="34" width="58" height="48" rx="10" fill="currentColor" />
+            <rect x="28" y="45" width="22" height="5" rx="2.5" fill="#10B981" />
+            <circle cx="63" cy="47.5" r="4.5" fill="#10B981" />
+            <path d="M28 62 H66" stroke="#10B981" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        `,
+      },
+      {
+        id: "05-prism-relay",
+        index: "VARIANT 05",
+        tag: "本地桥接",
+        name: "Prism Relay · 棱镜桥接",
+        pattern: "Opposing Chevrons + Core Spark",
+        rationale:
+          "两组锐利几何折角对称嵌套，象征本地 CLI 与 Chrome 扩展之间的低延迟 WebSocket 桥接，核心蓝点代表实时信号通道。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M20 26 L46 50 L20 74" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M54 26 L80 50 L54 74" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <polygon points="50,39 61,50 50,61 39,50" fill="#2563EB" />
+          </svg>
+        `,
+      },
+      {
+        id: "06-terminal-aperture",
+        index: "VARIANT 06",
+        tag: "开发者工具",
+        name: "Terminal Aperture · 终端聚焦",
+        pattern: "Viewfinder Brackets + Prompt",
+        rationale:
+          "四角取景框象征页面快照与无障碍树定位，中心锐利命令提示符代表 CLI 驱动的极简自动化工作流，瑞士风格极客质感。",
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M18 34 V22 C18 19.8 19.8 18 22 18 H34" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M66 18 H78 C80.2 18 82 19.8 82 22 V34" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M82 66 V78 C82 80.2 80.2 82 78 82 H66" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M34 82 H22 C19.8 82 18 80.2 18 78 V66" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M37 36 L54 50 L37 64" stroke="#2563EB" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="56" y1="64" x2="68" y2="64" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+          </svg>
+        `,
+      },
+    ];
+
+    const grid = document.getElementById("grid");
+
+    function downloadSvg(variant) {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const resolved = variant.svg
+        .trim()
+        .replaceAll("currentColor", dark ? "#FFFFFF" : "#0F172A");
+      const blob = new Blob([resolved], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quick-bu-${variant.id}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    for (const v of VARIANTS) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="index">${v.index}</span>
+          <span class="tag">${v.tag}</span>
+        </div>
+        <div class="stage">${v.svg}</div>
+        <div class="sizes">
+          <span class="sizes-label">Chrome Icon</span>
+          <div class="size-row">
+            <div class="size-box">
+              <div class="icon-tile" style="width:16px;height:16px">${v.svg}</div>
+              <span>16</span>
+            </div>
+            <div class="size-box">
+              <div class="icon-tile" style="width:24px;height:24px">${v.svg}</div>
+              <span>24</span>
+            </div>
+            <div class="size-box">
+              <div class="icon-tile" style="width:32px;height:32px">${v.svg}</div>
+              <span>32</span>
+            </div>
+          </div>
+        </div>
+        <div class="meta">
+          <h2>${v.name}</h2>
+          <p>${v.rationale}</p>
+        </div>
+        <div class="card-footer">
+          <span class="pattern-name">${v.pattern}</span>
+          <button class="download-btn" type="button">下载 SVG</button>
+        </div>
+      `;
+      card.querySelector(".download-btn").addEventListener("click", () => downloadSvg(v));
+      grid.appendChild(card);
+    }
+
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+  </script>
+</body>
+</html>

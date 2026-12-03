@@ -74,5 +74,5 @@ test("buildCursorRemoveExpression parses cleanly and targets overlay host id", (
 
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.match(expr, new RegExp(CURSOR_OVERLAY_ID));
-  assert.match(expr, /__fantuanCursorState__/);
+  assert.match(expr, /__quickBuCursorState__/);
 });

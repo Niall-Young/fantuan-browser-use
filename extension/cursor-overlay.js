@@ -1,4 +1,4 @@
-export const CURSOR_OVERLAY_ID = "__fantuan_ai_cursor__";
+export const CURSOR_OVERLAY_ID = "__quick_bu_ai_cursor__";
 export const DEFAULT_SHOW_CURSOR = true;
 
 /**
@@ -58,7 +58,7 @@ export function buildCursorActionExpression({
     const y = rawY === null ? fallbackY : rawY;
 
     let host = document.getElementById(HOST_ID);
-    let state = window.__fantuanCursorState__;
+    let state = window.__quickBuCursorState__;
 
     if (!host || !host.shadowRoot) {
       host?.remove();
@@ -125,9 +125,9 @@ export function buildCursorActionExpression({
             background: rgba(59, 130, 246, 0.14);
             pointer-events: none;
             will-change: transform, opacity;
-            animation: fantuan-ripple 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            animation: quick-bu-ripple 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
           }
-          @keyframes fantuan-ripple {
+          @keyframes quick-bu-ripple {
             0% {
               transform: translate3d(var(--rx), var(--ry), 0) scale(0.35);
               opacity: 0.92;
@@ -154,7 +154,7 @@ export function buildCursorActionExpression({
           <div class="cursor-inner">
             <svg class="arrow" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="fantuan-arrow-grad" x1="4" y1="3" x2="25" y2="26" gradientUnits="userSpaceOnUse">
+                <linearGradient id="quick-bu-arrow-grad" x1="4" y1="3" x2="25" y2="26" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#60a5fa" />
                   <stop offset="50%" stop-color="#3b82f6" />
                   <stop offset="100%" stop-color="#2563eb" />
@@ -162,7 +162,7 @@ export function buildCursorActionExpression({
               </defs>
               <path
                 d="M 4.4 8.2 C 3.3 4.6 5.5 2.7 9.0 4.3 L 23.4 11.0 C 27.0 12.7 26.6 17.4 22.6 17.8 Q 15.2 16.8 14.6 24.0 C 14.2 27.8 9.8 28.2 8.6 24.4 Z"
-                fill="url(#fantuan-arrow-grad)"
+                fill="url(#quick-bu-arrow-grad)"
                 stroke="#ffffff"
                 stroke-width="2.2"
                 stroke-linejoin="round"
@@ -180,7 +180,7 @@ export function buildCursorActionExpression({
         y,
         pressTimer: null,
       };
-      window.__fantuanCursorState__ = state;
+      window.__quickBuCursorState__ = state;
     }
 
     const shadow = host.shadowRoot;
@@ -189,7 +189,7 @@ export function buildCursorActionExpression({
 
     if (!state) {
       state = { visible: false, x, y, pressTimer: null };
-      window.__fantuanCursorState__ = state;
+      window.__quickBuCursorState__ = state;
     }
 
     // For idle presence, keep the cursor wherever it already is once visible.
@@ -263,9 +263,9 @@ export function buildCursorVisibilityExpression(visible) {
  */
 export function buildCursorRemoveExpression() {
   return `(() => {
-    const st = window.__fantuanCursorState__;
+    const st = window.__quickBuCursorState__;
     if (st?.pressTimer) clearTimeout(st.pressTimer);
-    delete window.__fantuanCursorState__;
+    delete window.__quickBuCursorState__;
     const el = document.getElementById(${JSON.stringify(CURSOR_OVERLAY_ID)});
     if (el) {
       el.remove();

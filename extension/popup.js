@@ -57,7 +57,7 @@ function renderSessions(sessions) {
 
     const title = document.createElement("div");
     title.className = "session-title";
-    title.textContent = s.title || s.session || "Fantuan";
+    title.textContent = s.title || s.session || "Quick BU";
 
     const sub = document.createElement("div");
     sub.className = "session-sub";

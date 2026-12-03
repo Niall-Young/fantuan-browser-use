@@ -35,7 +35,7 @@ export function compareSemver(a, b) {
 function buildHeaders(token) {
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "fantuan-browser-cli",
+    "User-Agent": "quick-bu-cli",
   };
   const authToken = token || process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (authToken) {
@@ -111,7 +111,7 @@ function findExtractedRoot(extractDir) {
     const candidate = path.join(extractDir, entry.name);
     if (
       fs.existsSync(path.join(candidate, "package.json")) &&
-      fs.existsSync(path.join(candidate, "bin", "fantuan-browser")) &&
+      fs.existsSync(path.join(candidate, "bin", "quick-bu")) &&
       fs.existsSync(path.join(candidate, "src", "cli.mjs"))
     ) {
       return candidate;
@@ -120,7 +120,7 @@ function findExtractedRoot(extractDir) {
 
   if (
     fs.existsSync(path.join(extractDir, "package.json")) &&
-    fs.existsSync(path.join(extractDir, "bin", "fantuan-browser")) &&
+    fs.existsSync(path.join(extractDir, "bin", "quick-bu")) &&
     fs.existsSync(path.join(extractDir, "src", "cli.mjs"))
   ) {
     return extractDir;
@@ -130,8 +130,8 @@ function findExtractedRoot(extractDir) {
 }
 
 function ensureLocalBinLink(installDir) {
-  const localBin = path.join(os.homedir(), ".local", "bin", "fantuan-browser");
-  const target = path.join(installDir, "bin", "fantuan-browser");
+  const localBin = path.join(os.homedir(), ".local", "bin", "quick-bu");
+  const target = path.join(installDir, "bin", "quick-bu");
   fs.mkdirSync(path.dirname(localBin), { recursive: true });
   try {
     const stat = fs.lstatSync(localBin);
@@ -156,7 +156,7 @@ export async function applyReleaseUpdate(options = {}) {
   const installDir = path.resolve(options.installDir || getInstallDir());
   const fetchImpl = options.fetchImpl || fetch;
   const headers = buildHeaders(options.token);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fantuan-update-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "quick-bu-update-"));
   const tarballPath = path.join(tmpDir, "release.tar.gz");
   const extractDir = path.join(tmpDir, "extract");
   const stagingDir = `${installDir}.staging.${Date.now()}`;
@@ -191,7 +191,7 @@ export async function applyReleaseUpdate(options = {}) {
     fs.cpSync(path.join(extractedRoot, "src"), path.join(stagingDir, "src"), {
       recursive: true,
     });
-    fs.chmodSync(path.join(stagingDir, "bin", "fantuan-browser"), 0o755);
+    fs.chmodSync(path.join(stagingDir, "bin", "quick-bu"), 0o755);
 
     const hadExisting = fs.existsSync(installDir);
     if (hadExisting) {

@@ -1,6 +1,6 @@
-# Chrome Web Store 上架文案与审核材料（Fantuan Browser Bridge）
+# Chrome Web Store 上架文案与审核材料（Quick BU）
 
-本文档整理了在 Chrome Web Store Developer Dashboard 提交 **Fantuan Browser Bridge** 所需的全部中英文文案、权限理由、隐私声明、审核测试步骤与素材规格，可直接复制粘贴使用。
+本文档整理了在 Chrome Web Store Developer Dashboard 提交 **Quick BU** 所需的全部中英文文案、权限理由、隐私声明、审核测试步骤与素材规格，可直接复制粘贴使用。
 
 ---
 
@@ -10,12 +10,12 @@
 
 | 字段 | 建议填写内容 |
 | --- | --- |
-| **Extension Name（名称）** | `Fantuan Browser Bridge`（与 `manifest.json` 一致，22/75 字符） |
+| **Extension Name（名称）** | `Quick BU`（与 `manifest.json` 一致，8/75 字符） |
 | **Category（类别）** | `Developer Tools`（开发者工具） |
 | **Primary Language（主要语言）** | `English`（可额外添加 `Chinese (Simplified)` 本地化） |
-| **Homepage URL（官网）** | `https://github.com/Niall-Young/fantuan-browser-use` |
-| **Support URL（支持网址）** | `https://github.com/Niall-Young/fantuan-browser-use/issues` |
-| **Privacy Policy URL（隐私政策网址）** | `https://github.com/Niall-Young/fantuan-browser-use/blob/main/PRIVACY.md`（push 后即生效） |
+| **Homepage URL（官网）** | `https://github.com/Niall-Young/quick-bu` |
+| **Support URL（支持网址）** | `https://github.com/Niall-Young/quick-bu/issues` |
+| **Privacy Policy URL（隐私政策网址）** | `https://github.com/Niall-Young/quick-bu/blob/main/PRIVACY.md`（push 后即生效） |
 
 ---
 
@@ -38,16 +38,16 @@ Silent, Tab-Group-isolated browser automation bridge for AI agents (no remote-de
 #### English（推荐作为主语言）
 
 ```text
-Fantuan Browser Bridge connects your local AI agents (such as Claude Code, Codex, Antigravity, or custom scripts using the open-source `fantuan-browser` CLI) to your real Chrome browser—silently, safely, and without interrupting your workflow.
+Quick BU connects your local AI agents (such as Claude Code, Codex, Antigravity, or custom scripts using the open-source `quick-bu` CLI) to your real Chrome browser—silently, safely, and without interrupting your workflow.
 
-WHY FANTUAN BROWSER BRIDGE?
-Traditional local CDP tools require enabling remote debugging, trigger annoying "Allow remote debugging?" modal dialogs, or steal focus by switching tabs while you work. Fantuan Browser Bridge solves both problems:
+WHY QUICK BU?
+Traditional local CDP tools require enabling remote debugging, trigger annoying "Allow remote debugging?" modal dialogs, or steal focus by switching tabs while you work. Quick BU solves both problems:
 
 • Zero Modal Dialogs & Shared Logins
   Runs directly inside your regular Chrome profile via a local WebSocket bridge (127.0.0.1), naturally reusing your existing logins and cookies without remote-debugging permission popups.
 
 • Automatic Tab-Group Isolation
-  Every agent session automatically gets its own color-coded Chrome Tab Group ("Fantuan" or "Fantuan:<session>"). The extension strictly operates only on tabs inside managed Fantuan Tab Groups and never touches your personal tabs.
+  Every agent session automatically gets its own color-coded Chrome Tab Group ("Quick BU" or "Quick BU:<session>"). The extension strictly operates only on tabs inside managed Quick BU Tab Groups and never touches your personal tabs.
 
 • Silent Background Execution
   Opens pages with active: false, reads Accessibility Tree snapshots, clicks, hovers, fills forms, uploads files silently, handles JS dialogs, and captures annotated screenshots in the background—without switching away from your active tab.
@@ -60,17 +60,17 @@ Traditional local CDP tools require enabling remote debugging, trigger annoying 
 
 GETTING STARTED
 1. Install this Chrome extension.
-2. Install the companion open-source CLI (`fantuan-browser`) from GitHub:
-   https://github.com/Niall-Young/fantuan-browser-use
-3. Run `fantuan-browser status` — the extension icon badge will turn green ("ON") once connected.
+2. Install the companion open-source CLI (`quick-bu`) from GitHub:
+   https://github.com/Niall-Young/quick-bu
+3. Run `quick-bu status` — the extension icon badge will turn green ("ON") once connected.
 
-Note: When automating a managed tab, Chrome displays its standard non-blocking infobar ("Fantuan Browser Bridge started debugging this browser"). It will not interrupt or switch your active tab.
+Note: When automating a managed tab, Chrome displays its standard non-blocking infobar ("Quick BU started debugging this browser"). It will not interrupt or switch your active tab.
 ```
 
 #### 中文（用于添加 Simplified Chinese 本地化）
 
 ```text
-Fantuan Browser Bridge 将你本机的 AI Agent（如 Claude Code、Codex、Antigravity 或通过开源 `fantuan-browser` CLI 编写的自动化脚本）与日常使用的 Chrome 浏览器桥接起来，实现静默、安全、不打扰日常浏览的网页自动化。
+Quick BU 将你本机的 AI Agent（如 Claude Code、Codex、Antigravity 或通过开源 `quick-bu` CLI 编写的自动化脚本）与日常使用的 Chrome 浏览器桥接起来，实现静默、安全、不打扰日常浏览的网页自动化。
 
 核心特性：
 
@@ -78,7 +78,7 @@ Fantuan Browser Bridge 将你本机的 AI Agent（如 Claude Code、Codex、Anti
   通过本地 WebSocket（127.0.0.1）与本机守护进程通信，直接复用当前 Chrome 的登录态与 Cookie，无需开启 remote-debugging，告别反复弹出的远程调试确认框。
 
 • 按 Tab Group 自动隔离
-  每个 AI Agent 会话自动拥有独立颜色的 Chrome 标签页分组（Fantuan 或 Fantuan:<session>）。扩展严格仅操作分组内的受管标签页，绝不触碰你的个人标签页。
+  每个 AI Agent 会话自动拥有独立颜色的 Chrome 标签页分组（Quick BU 或 Quick BU:<session>）。扩展严格仅操作分组内的受管标签页，绝不触碰你的个人标签页。
 
 • 后台静默执行，不抢焦点
   支持后台打开页面（active: false）、无障碍树快照、静默点击/悬停/输入/下拉选择/按键/滚动、静默文件上传、JS 弹窗防卡死以及带标注的静默截图，全程不切走你正在浏览的标签页。
@@ -91,9 +91,9 @@ Fantuan Browser Bridge 将你本机的 AI Agent（如 Claude Code、Codex、Anti
 
 快速开始：
 1. 安装本 Chrome 扩展。
-2. 从 GitHub 安装配套的开源本地 CLI（fantuan-browser）：
-   https://github.com/Niall-Young/fantuan-browser-use
-3. 运行 `fantuan-browser status`，看到扩展图标显示绿色 “ON” 即表示桥接就绪。
+2. 从 GitHub 安装配套的开源本地 CLI（quick-bu）：
+   https://github.com/Niall-Young/quick-bu
+3. 运行 `quick-bu status`，看到扩展图标显示绿色 “ON” 即表示桥接就绪。
 ```
 
 ---
@@ -106,29 +106,29 @@ Fantuan Browser Bridge 将你本机的 AI Agent（如 Claude Code、Codex、Anti
 ### Single Purpose Description（单一用途说明）
 
 ```text
-Bridge a user-installed local AI agent CLI (fantuan-browser) over 127.0.0.1 to silently automate web pages strictly inside isolated "Fantuan" Chrome Tab Groups without disturbing the user's personal tabs.
+Bridge a user-installed local AI agent CLI (quick-bu) over 127.0.0.1 to silently automate web pages strictly inside isolated "Quick BU" Chrome Tab Groups without disturbing the user's personal tabs.
 ```
 
 ### Permission Justifications（逐项权限理由）
 
 #### `tabs`
 ```text
-Required to create background tabs (active: false), query tabs belonging to managed "Fantuan" / "Fantuan:<session>" Tab Groups, capture child tabs opened via target="_blank" into the same group, and close managed tabs when the user runs cleanup. Unmanaged personal tabs are never modified.
+Required to create background tabs (active: false), query tabs belonging to managed "Quick BU" / "Quick BU:<session>" Tab Groups, capture child tabs opened via target="_blank" into the same group, and close managed tabs when the user runs cleanup. Unmanaged personal tabs are never modified.
 ```
 
 #### `tabGroups`
 ```text
-Required to create, title, color-code, query, and manage isolated "Fantuan" and "Fantuan:<session>" Tab Groups so automated agent tabs remain clearly separated from the user's personal browsing tabs and can be closed in one click from the popup or CLI.
+Required to create, title, color-code, query, and manage isolated "Quick BU" and "Quick BU:<session>" Tab Groups so automated agent tabs remain clearly separated from the user's personal browsing tabs and can be closed in one click from the popup or CLI.
 ```
 
 #### `debugger`
 ```text
-Required to attach Chrome DevTools Protocol (CDP 1.3) strictly to tabs inside managed "Fantuan" Tab Groups. This enables background Accessibility Tree inspection, reliable mouse/keyboard/form input, file input binding, JS dialog handling, and background screenshots without activating or stealing focus from the user's current tab. The debugger is never attached to unmanaged personal tabs.
+Required to attach Chrome DevTools Protocol (CDP 1.3) strictly to tabs inside managed "Quick BU" Tab Groups. This enables background Accessibility Tree inspection, reliable mouse/keyboard/form input, file input binding, JS dialog handling, and background screenshots without activating or stealing focus from the user's current tab. The debugger is never attached to unmanaged personal tabs.
 ```
 
 #### `alarms`
 ```text
-Required to periodically wake the Manifest V3 service worker and maintain or reconnect the local WebSocket connection (ws://127.0.0.1:<port>) to the user's local fantuan-browser daemon.
+Required to periodically wake the Manifest V3 service worker and maintain or reconnect the local WebSocket connection (ws://127.0.0.1:<port>) to the user's local quick-bu daemon.
 ```
 
 #### `storage`
@@ -159,25 +159,25 @@ Required solely to store the user's configured local bridge port number (default
 > 强烈建议在提审页面的 "Notes for reviewer"（审核备注）中填写以下说明，避免审核员因为本机未启动配套 CLI 而误判“扩展无响应/无法测试”。
 
 ```text
-Fantuan Browser Bridge is a local companion extension for the open-source CLI `fantuan-browser` (https://github.com/Niall-Young/fantuan-browser-use).
+Quick BU is a local companion extension for the open-source CLI `quick-bu` (https://github.com/Niall-Young/quick-bu).
 
 How to test:
 1. Install the extension and click its toolbar icon. The popup shows the connection badge ("Disconnected" until the local daemon starts), a configurable local port (default 19222), active Tab Groups, "Reconnect", and "Cleanup All".
 2. Clone the open-source companion repo (Node.js >= 20, zero npm dependencies):
-   git clone https://github.com/Niall-Young/fantuan-browser-use.git
-   cd fantuan-browser-use
+   git clone https://github.com/Niall-Young/quick-bu.git
+   cd quick-bu
 3. Run:
-   ./bin/fantuan-browser status
+   ./bin/quick-bu status
    (The CLI automatically starts the local daemon on 127.0.0.1:19222. Within 1–2 seconds the extension connects and its badge turns green "ON".)
 4. Test isolated Tab Group automation:
-   ./bin/fantuan-browser -s review open https://example.com
-   ./bin/fantuan-browser -s review snapshot --interactive
-   ./bin/fantuan-browser -s review cleanup
+   ./bin/quick-bu -s review open https://example.com
+   ./bin/quick-bu -s review snapshot --interactive
+   ./bin/quick-bu -s review cleanup
 
 Security notes:
 - The extension only connects to ws://127.0.0.1:<port> (localhost).
 - No data is sent to any external server.
-- All tabs/debugger operations are strictly scoped to tabs inside "Fantuan" / "Fantuan:<session>" Tab Groups.
+- All tabs/debugger operations are strictly scoped to tabs inside "Quick BU" / "Quick BU:<session>" Tab Groups.
 ```
 
 ---
@@ -187,6 +187,6 @@ Security notes:
 | 素材项 | 要求规格 | 当前状态 |
 | --- | --- | --- |
 | **Store Icon（商店图标）** | `128 x 128` PNG | 已就绪：`extension/icons/icon128.png` |
-| **Screenshots（功能截图）** | `1280 x 800` 或 `640 x 400`（1~5 张，JPEG 或 24-bit PNG 无透明通道） | 建议截取 2~3 张：1) Chrome 中 `Fantuan` 彩色 Tab Group + 扩展弹窗面板；2) 终端运行 `fantuan-browser` 与后台静默操作对比图 |
+| **Screenshots（功能截图）** | `1280 x 800` 或 `640 x 400`（1~5 张，JPEG 或 24-bit PNG 无透明通道） | 建议截取 2~3 张：1) Chrome 中 `Quick BU` 彩色 Tab Group + 扩展弹窗面板；2) 终端运行 `quick-bu` 与后台静默操作对比图 |
 | **Small Promo Tile（小宣传图，可选）** | `440 x 280` JPEG / 24-bit PNG | 可选 |
 | **Marquee Promo Tile（大宣传图，可选）** | `1400 x 560` JPEG / 24-bit PNG | 可选 |

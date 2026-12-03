@@ -14,24 +14,24 @@ export function isNewTabUrl(url) {
 }
 
 /**
- * Decide whether a newly created tab that Chrome placed inside a Fantuan tab
+ * Decide whether a newly created tab that Chrome placed inside a Quick BU tab
  * group should be automatically ungrouped so user-opened New Tabs (e.g. clicking
- * the `+` button or pressing Cmd+T while a Fantuan tab is active) do not pollute
+ * the `+` button or pressing Cmd+T while a Quick BU tab is active) do not pollute
  * the AI session group.
  *
  * - Agent-created tabs and child tabs opened during an active agent action stay
- *   in the Fantuan group.
- * - Normal links manually opened from inside a Fantuan tab (`openerTabId != null`
+ *   in the Quick BU group.
+ * - Normal links manually opened from inside a Quick BU tab (`openerTabId != null`
  *   with a non-newtab URL) are left in the group.
  * - Standalone New Tabs (`openerTabId == null`) or New Tab URLs opened outside
  *   an active agent action are ungrouped.
  *
  * @param {{ openerTabId?: number | null, pendingUrl?: string, url?: string }} tab
- * @param {{ inFantuanGroup: boolean, isAgentCreated?: boolean, isAgentOpenerActive?: boolean }} ctx
+ * @param {{ inQuickBuGroup: boolean, isAgentCreated?: boolean, isAgentOpenerActive?: boolean }} ctx
  * @returns {boolean}
  */
 export function shouldUngroupCreatedTab(tab, ctx) {
-  if (!ctx?.inFantuanGroup) return false;
+  if (!ctx?.inQuickBuGroup) return false;
   if (ctx.isAgentCreated) return false;
   if (tab?.openerTabId == null) return true;
   if (ctx.isAgentOpenerActive) return false;
@@ -42,7 +42,7 @@ export function shouldUngroupCreatedTab(tab, ctx) {
  * Tracks tabs currently executing an agent-initiated interaction (plus a short
  * post-action grace window) so `chrome.tabs.onCreated` only adopts child tabs
  * and restores focus for agent-triggered popups/links, never for manual user
- * navigation inside a Fantuan tab group.
+ * navigation inside a Quick BU tab group.
  *
  * @param {{ graceMs?: number, now?: () => number }} [options]
  */

@@ -43,7 +43,7 @@ export async function startDaemon(port = getPort()) {
     stdio: ["ignore", logFd, logFd],
     env: {
       ...process.env,
-      FANTUAN_BROWSER_PORT: String(port),
+      QUICK_BU_PORT: String(port),
     },
   });
   child.unref();
@@ -57,7 +57,7 @@ export async function startDaemon(port = getPort()) {
   }
 
   throw new Error(
-    `Failed to start fantuan-browser daemon on port ${port}. Check log: ${logPath}`
+    `Failed to start quick-bu daemon on port ${port}. Check log: ${logPath}`
   );
 }
 

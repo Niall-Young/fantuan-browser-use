@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
-const BIN_SRC = path.join(REPO_ROOT, "bin", "fantuan-browser");
-const SKILL_SRC = path.join(REPO_ROOT, "skill", "fantuan-browser");
+const BIN_SRC = path.join(REPO_ROOT, "bin", "quick-bu");
+const SKILL_SRC = path.join(REPO_ROOT, "skill", "quick-bu");
 const EXT_DIR = path.join(REPO_ROOT, "extension");
 
 function ensureSymlink(target, linkPath) {
@@ -27,19 +27,19 @@ function ensureSymlink(target, linkPath) {
 
 // 1. Ensure CLI is executable and symlinked into ~/.local/bin
 fs.chmodSync(BIN_SRC, 0o755);
-const localBin = path.join(os.homedir(), ".local", "bin", "fantuan-browser");
+const localBin = path.join(os.homedir(), ".local", "bin", "quick-bu");
 ensureSymlink(BIN_SRC, localBin);
 console.log(`Linked CLI:   ${localBin} -> ${BIN_SRC}`);
 
 // 2. Install Skill into universal ~/.agents/skills (Codex / Claude Code / Orca)
 const skillTargets = [
-  path.join(os.homedir(), ".agents", "skills", "fantuan-browser"),
+  path.join(os.homedir(), ".agents", "skills", "quick-bu"),
 ];
 
 // Also link into Antigravity skills dir if present
 const agySkillsDir = path.join(os.homedir(), ".gemini", "antigravity-cli", "skills");
 if (fs.existsSync(agySkillsDir)) {
-  skillTargets.push(path.join(agySkillsDir, "fantuan-browser"));
+  skillTargets.push(path.join(agySkillsDir, "quick-bu"));
 }
 
 for (const dest of skillTargets) {
@@ -54,5 +54,5 @@ Next step (one-time Chrome setup):
   3. Click "Load unpacked" and select:
      ${EXT_DIR}
   4. Verify connection:
-     fantuan-browser status
+     quick-bu status
 `);

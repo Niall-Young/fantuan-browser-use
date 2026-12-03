@@ -9,23 +9,23 @@ const PKG_PATH = path.resolve(__dirname, "..", "package.json");
 export const DEFAULT_HOST = "127.0.0.1";
 export const DEFAULT_PORT = 19222;
 export const DEFAULT_SESSION = "default";
-export const DEFAULT_REPO = "Niall-Young/fantuan-browser-use";
+export const DEFAULT_REPO = "Niall-Young/quick-bu";
 export const REQUEST_TIMEOUT_MS = 35_000;
 export const DEFAULT_IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
 export const DEFAULT_EXTENSION_WAIT_MS = 6_500;
 
 export function getPort() {
-  const raw = process.env.FANTUAN_BROWSER_PORT;
+  const raw = process.env.QUICK_BU_PORT;
   if (!raw) return DEFAULT_PORT;
   const parsed = Number.parseInt(raw, 10);
   if (!Number.isFinite(parsed) || parsed < 1 || parsed > 65535) {
-    throw new Error(`Invalid FANTUAN_BROWSER_PORT: ${raw}`);
+    throw new Error(`Invalid QUICK_BU_PORT: ${raw}`);
   }
   return parsed;
 }
 
 export function getIdleTimeoutMs() {
-  const raw = process.env.FANTUAN_BROWSER_IDLE_MS;
+  const raw = process.env.QUICK_BU_IDLE_MS;
   if (raw == null || raw === "") return DEFAULT_IDLE_TIMEOUT_MS;
   const normalized = String(raw).trim().toLowerCase();
   if (normalized === "0" || normalized === "false" || normalized === "off") {
@@ -33,15 +33,15 @@ export function getIdleTimeoutMs() {
   }
   const parsed = Number.parseInt(normalized, 10);
   if (!Number.isFinite(parsed) || parsed < 0) {
-    throw new Error(`Invalid FANTUAN_BROWSER_IDLE_MS: ${raw}`);
+    throw new Error(`Invalid QUICK_BU_IDLE_MS: ${raw}`);
   }
   return parsed;
 }
 
 export function getStateDir() {
   return (
-    process.env.FANTUAN_BROWSER_STATE_DIR ||
-    path.join(os.homedir(), ".fantuan-browser")
+    process.env.QUICK_BU_STATE_DIR ||
+    path.join(os.homedir(), ".quick-bu")
   );
 }
 
@@ -54,19 +54,19 @@ export function getLogFile() {
 }
 
 export function getDefaultSession() {
-  return process.env.FANTUAN_BROWSER_SESSION || DEFAULT_SESSION;
+  return process.env.QUICK_BU_SESSION || DEFAULT_SESSION;
 }
 
 export function getInstallDir() {
   return (
-    process.env.FANTUAN_BROWSER_APP_DIR ||
+    process.env.QUICK_BU_APP_DIR ||
     path.join(getStateDir(), "app")
   );
 }
 
 export function getRepo() {
-  if (process.env.FANTUAN_BROWSER_REPO) {
-    return process.env.FANTUAN_BROWSER_REPO.trim();
+  if (process.env.QUICK_BU_REPO) {
+    return process.env.QUICK_BU_REPO.trim();
   }
   try {
     const pkg = JSON.parse(fs.readFileSync(PKG_PATH, "utf8"));

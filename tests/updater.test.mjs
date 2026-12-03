@@ -26,14 +26,14 @@ test("checkForUpdate reports update availability and handles 404", async () => {
     json: async () => ({
       tag_name: "v0.2.0",
       name: "v0.2.0",
-      html_url: "https://github.com/Niall-Young/fantuan-browser-use/releases/tag/v0.2.0",
+      html_url: "https://github.com/Niall-Young/quick-bu/releases/tag/v0.2.0",
       published_at: "2026-11-27T00:00:00Z",
       tarball_url: "https://example.invalid/v0.2.0.tar.gz",
     }),
   });
 
   const res = await checkForUpdate({
-    repo: "Niall-Young/fantuan-browser-use",
+    repo: "Niall-Young/quick-bu",
     currentVersion: "0.1.0",
     fetchImpl: mockFetchNew,
   });
@@ -42,7 +42,7 @@ test("checkForUpdate reports update availability and handles 404", async () => {
   assert.equal(res.tagName, "v0.2.0");
 
   const upToDate = await checkForUpdate({
-    repo: "Niall-Young/fantuan-browser-use",
+    repo: "Niall-Young/quick-bu",
     currentVersion: "0.2.0",
     fetchImpl: mockFetchNew,
   });
@@ -52,7 +52,7 @@ test("checkForUpdate reports update availability and handles 404", async () => {
   await assert.rejects(
     () =>
       checkForUpdate({
-        repo: "Niall-Young/fantuan-browser-use",
+        repo: "Niall-Young/quick-bu",
         currentVersion: "0.1.0",
         fetchImpl: mockFetch404,
       }),
@@ -61,8 +61,8 @@ test("checkForUpdate reports update availability and handles 404", async () => {
 });
 
 test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops daemon", async () => {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "fantuan-updater-test-"));
-  const releaseSrc = path.join(workDir, "fantuan-browser-use-0.2.0");
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "quick-bu-updater-test-"));
+  const releaseSrc = path.join(workDir, "quick-bu-0.2.0");
   const installDir = path.join(workDir, "installed-app");
   const tarballPath = path.join(workDir, "release.tar.gz");
 
@@ -72,10 +72,10 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
     fs.mkdirSync(path.join(releaseSrc, "src"), { recursive: true });
     fs.writeFileSync(
       path.join(releaseSrc, "package.json"),
-      JSON.stringify({ name: "fantuan-browser-use", version: "0.2.0" })
+      JSON.stringify({ name: "quick-bu", version: "0.2.0" })
     );
     fs.writeFileSync(
-      path.join(releaseSrc, "bin", "fantuan-browser"),
+      path.join(releaseSrc, "bin", "quick-bu"),
       "#!/usr/bin/env node\nconsole.log('0.2.0');\n"
     );
     fs.writeFileSync(
@@ -83,7 +83,7 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
       "export const version = '0.2.0';\n"
     );
 
-    execFileSync("tar", ["-czf", tarballPath, "-C", workDir, "fantuan-browser-use-0.2.0"]);
+    execFileSync("tar", ["-czf", tarballPath, "-C", workDir, "quick-bu-0.2.0"]);
     const tarballBytes = fs.readFileSync(tarballPath);
 
     // Seed an existing older installDir to verify atomic swap
@@ -98,7 +98,7 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
           status: 200,
           json: async () => ({
             tag_name: "v0.2.0",
-            html_url: "https://github.com/Niall-Young/fantuan-browser-use/releases/tag/v0.2.0",
+            html_url: "https://github.com/Niall-Young/quick-bu/releases/tag/v0.2.0",
             tarball_url: "https://example.invalid/release.tar.gz",
           }),
         };
@@ -111,7 +111,7 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
     };
 
     const result = await applyReleaseUpdate({
-      repo: "Niall-Young/fantuan-browser-use",
+      repo: "Niall-Young/quick-bu",
       currentVersion: "0.1.0",
       installDir,
       ensureBinLink: false,
@@ -132,8 +132,8 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
     );
     assert.equal(installedPkg.version, "0.2.0");
     assert.equal(fs.existsSync(path.join(installDir, "src", "old.mjs")), false);
-    const binMode = fs.statSync(path.join(installDir, "bin", "fantuan-browser")).mode & 0o111;
-    assert.ok(binMode !== 0, "bin/fantuan-browser should be executable");
+    const binMode = fs.statSync(path.join(installDir, "bin", "quick-bu")).mode & 0o111;
+    assert.ok(binMode !== 0, "bin/quick-bu should be executable");
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }

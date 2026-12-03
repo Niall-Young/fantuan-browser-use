@@ -5,15 +5,15 @@ import { getDefaultSession, getLocalVersion, getPort } from "./config.mjs";
 import { getHealth, sendCommand, startDaemon, stopDaemon, waitForExtension } from "./client.mjs";
 import { applyReleaseUpdate } from "./updater.mjs";
 
-const HELP_TEXT = `fantuan-browser — Silent, Tab-Group-isolated browser automation for AI agents
+const HELP_TEXT = `quick-bu — Silent, Tab-Group-isolated browser automation for AI agents
 
 Usage:
-  fantuan-browser [global options] <command> [args]
+  quick-bu [global options] <command> [args]
 
 Global options:
-  -s, --session <name>   Tab Group session name (default: $FANTUAN_BROWSER_SESSION or "default")
+  -s, --session <name>   Tab Group session name (default: $QUICK_BU_SESSION or "default")
   -t, --tab <id>         Target specific tab ID inside the session
-  --port <port>          Daemon port (default: $FANTUAN_BROWSER_PORT or 19222)
+  --port <port>          Daemon port (default: $QUICK_BU_PORT or 19222)
   --json                 Output raw JSON
   -V, --version          Show CLI version
   -h, --help             Show help
@@ -23,14 +23,14 @@ Commands:
   daemon <start|stop|restart|status>  Manage the local bridge daemon
   update [--check] [--force] [--repo owner/repo]
                                       Check or install latest GitHub Release for CLI
-  sessions                            List all active Fantuan Tab Groups
+  sessions                            List all active Quick BU Tab Groups
   open <url>                          Open a new background tab in this session's Tab Group
   goto <url>                          Navigate current session tab (or open if none)
   tabs                                List tabs in this session's Tab Group
   use <tabId>                         Set working tab for this session (background)
   focus [tabId]                       Bring tab to foreground (opt-in only)
   close [tabId]                       Close one tab in this session
-  cleanup [--all]                     Close all tabs in this session (or all Fantuan sessions)
+  cleanup [--all]                     Close all tabs in this session (or all Quick BU sessions)
   info                                Current tab URL, title, viewport, scroll position
   snapshot [--interactive] [--viewport-only] [--limit N]
                                       Print Accessibility Tree with @ref handles
@@ -162,7 +162,7 @@ function formatOutput(command, result, opts) {
     }
     case "sessions": {
       if (!result.sessions.length) {
-        return "No active Fantuan Tab Groups.";
+        return "No active Quick BU Tab Groups.";
       }
       return result.sessions
         .map(
@@ -211,7 +211,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
     if (opts.flags.check) {
       if (res.updateAvailable) {
         io.out(
-          `Update available: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nRun "fantuan-browser update" to install.\n${res.htmlUrl}`
+          `Update available: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nRun "quick-bu update" to install.\n${res.htmlUrl}`
         );
       } else {
         io.out(`Already up to date (${res.currentVersion}).`);
@@ -220,7 +220,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
     }
     if (res.updated) {
       io.out(
-        `Updated fantuan-browser: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
+        `Updated quick-bu: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
       );
     } else {
       io.out(`Already up to date (${res.currentVersion}).`);
@@ -283,18 +283,18 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       break;
     case "open":
     case "new-tab":
-      if (!args[0]) throw new Error("Usage: fantuan-browser open <url>");
+      if (!args[0]) throw new Error("Usage: quick-bu open <url>");
       result = await sendCommand("open", { ...baseParams, url: args[0] }, clientOpts);
       break;
     case "goto":
-      if (!args[0]) throw new Error("Usage: fantuan-browser goto <url>");
+      if (!args[0]) throw new Error("Usage: quick-bu goto <url>");
       result = await sendCommand("goto", { ...baseParams, url: args[0] }, clientOpts);
       break;
     case "tabs":
       result = await sendCommand("tabs", baseParams, clientOpts);
       break;
     case "use":
-      if (!args[0]) throw new Error("Usage: fantuan-browser use <tabId>");
+      if (!args[0]) throw new Error("Usage: quick-bu use <tabId>");
       result = await sendCommand(
         "use",
         { ...baseParams, tabId: Number(args[0]) },
@@ -353,7 +353,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       } else if (args[0]) {
         params.selector = args[0];
       } else {
-        throw new Error("Usage: fantuan-browser click <@ref | x y | --selector css>");
+        throw new Error("Usage: quick-bu click <@ref | x y | --selector css>");
       }
       result = await sendCommand("click", params, clientOpts);
       break;
@@ -370,7 +370,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       } else if (args[0]) {
         params.selector = args[0];
       } else {
-        throw new Error("Usage: fantuan-browser hover <@ref | x y | --selector css>");
+        throw new Error("Usage: quick-bu hover <@ref | x y | --selector css>");
       }
       result = await sendCommand("hover", params, clientOpts);
       break;
@@ -388,7 +388,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
         params.value = args.slice(1).join(" ");
       }
       if (!params.value) {
-        throw new Error("Usage: fantuan-browser select <@ref | --selector css> <value|label>");
+        throw new Error("Usage: quick-bu select <@ref | --selector css> <value|label>");
       }
       result = await sendCommand("select", params, clientOpts);
       break;
@@ -415,7 +415,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       break;
     }
     case "press":
-      if (!args[0]) throw new Error("Usage: fantuan-browser press <key>");
+      if (!args[0]) throw new Error("Usage: quick-bu press <key>");
       result = await sendCommand("press", { ...baseParams, key: args[0] }, clientOpts);
       break;
     case "scroll": {
@@ -436,7 +436,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       );
       break;
     case "eval":
-      if (!args.length) throw new Error("Usage: fantuan-browser eval <js>");
+      if (!args.length) throw new Error("Usage: quick-bu eval <js>");
       result = await sendCommand(
         "eval",
         { ...baseParams, expression: args.join(" ") },
@@ -455,7 +455,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       );
       const outPath = args[0]
         ? path.resolve(args[0])
-        : path.join(os.tmpdir(), `fantuan-screenshot-${Date.now()}.png`);
+        : path.join(os.tmpdir(), `quick-bu-screenshot-${Date.now()}.png`);
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, Buffer.from(raw.dataBase64, "base64"));
       result = {
@@ -497,7 +497,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       }
       if (fileArgs.length === 0) {
         throw new Error(
-          "Usage: fantuan-browser upload [@ref] <file...> [--selector css | --trigger @ref|css]"
+          "Usage: quick-bu upload [@ref] <file...> [--selector css | --trigger @ref|css]"
         );
       }
       const files = fileArgs.map((f) => {
@@ -512,7 +512,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       break;
     }
     case "cdp": {
-      if (!args[0]) throw new Error("Usage: fantuan-browser cdp <Domain.method> [jsonParams]");
+      if (!args[0]) throw new Error("Usage: quick-bu cdp <Domain.method> [jsonParams]");
       const cdpParams = args[1] ? JSON.parse(args[1]) : {};
       result = await sendCommand(
         "cdp",
@@ -522,7 +522,7 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       break;
     }
     default:
-      throw new Error(`Unknown command: ${command}. Run "fantuan-browser --help".`);
+      throw new Error(`Unknown command: ${command}. Run "quick-bu --help".`);
   }
 
   io.out(formatOutput(command, result, opts));

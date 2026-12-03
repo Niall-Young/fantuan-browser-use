@@ -87,7 +87,7 @@ export function createDaemonServer(options = {}) {
         return;
       }
       console.log(
-        `[fantuan-browser] daemon idle for ${idleTimeoutMs}ms, shutting down`
+        `[quick-bu] daemon idle for ${idleTimeoutMs}ms, shutting down`
       );
       close().finally(() => {
         if (typeof onIdleShutdown === "function") {
@@ -114,7 +114,7 @@ export function createDaemonServer(options = {}) {
     if (!extensionConn || extensionConn.closed) {
       return Promise.reject(
         new Error(
-          "Chrome extension is not connected. Open Chrome and ensure the Fantuan Browser extension is loaded and enabled."
+          "Chrome extension is not connected. Open Chrome and ensure the Quick BU extension is loaded and enabled."
         )
       );
     }
@@ -330,11 +330,11 @@ if (isMain) {
     .start()
     .then(({ host, port }) => {
       console.log(
-        `[fantuan-browser] daemon listening on http://${host}:${port} (ws://${host}:${port}/ws, idleTimeoutMs=${idleTimeoutMs})`
+        `[quick-bu] daemon listening on http://${host}:${port} (ws://${host}:${port}/ws, idleTimeoutMs=${idleTimeoutMs})`
       );
     })
     .catch((err) => {
-      console.error(`[fantuan-browser] failed to start daemon: ${err.message}`);
+      console.error(`[quick-bu] failed to start daemon: ${err.message}`);
       process.exit(1);
     });
 

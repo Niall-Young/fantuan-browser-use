@@ -35,7 +35,7 @@ for (const rel of new Set(requiredFiles)) {
 }
 
 fs.mkdirSync(DIST_DIR, { recursive: true });
-const outFile = path.join(DIST_DIR, `fantuan-browser-bridge-v${version}.zip`);
+const outFile = path.join(DIST_DIR, `quick-bu-v${version}.zip`);
 
 if (fs.existsSync(outFile)) {
   fs.unlinkSync(outFile);

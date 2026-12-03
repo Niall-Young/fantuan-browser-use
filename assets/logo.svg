@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Quick BU — Variant 01: Velocity Cursor (Standalone Mark) -->
+  <g id="quick-bu-mark">
+    <!-- Primary sharp geometric cursor body -->
+    <path
+      d="M22 18 L80 44 L51 54 L40 82 Z"
+      fill="#0F172A"
+      stroke="#0F172A"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <!-- Electric blue velocity accent shard -->
+    <path
+      d="M54 58 L78 82 L64 82 L49 67 Z"
+      fill="#2563EB"
+    />
+    <!-- Minimal active pulse dot -->
+    <circle cx="77" cy="24" r="5" fill="#2563EB" />
+  </g>
+</svg>

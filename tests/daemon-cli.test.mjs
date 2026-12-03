@@ -222,7 +222,7 @@ test("daemon + CLI end-to-end with mock extension", async () => {
   assert.equal(snapAction.params.viewportOnly, true);
 
   // 5. Run CLI screenshot with --annotate and verify file written
-  const shotPath = path.join(os.tmpdir(), `fantuan-test-${Date.now()}.png`);
+  const shotPath = path.join(os.tmpdir(), `quick-bu-test-${Date.now()}.png`);
   out.length = 0;
   const code3 = await runCli(
     ["--port", String(port), "-s", "orca-worker", "screenshot", shotPath, "--annotate"],

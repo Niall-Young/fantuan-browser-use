@@ -12,7 +12,7 @@ import {
 } from "./cursor-overlay.js";
 
 const DEFAULT_PORT = 19222;
-const GROUP_PREFIX = "Fantuan";
+const GROUP_PREFIX = "Quick BU";
 const GROUP_COLORS = [
   "blue",
   "cyan",
@@ -275,7 +275,7 @@ function drainOpenedTabs(tabId) {
   return list;
 }
 
-async function isFantuanGroup(groupId) {
+async function isQuickBuGroup(groupId) {
   if (groupId == null || groupId === chrome.tabGroups.TAB_GROUP_ID_NONE) {
     return false;
   }
@@ -334,7 +334,7 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
   chrome.tabs
     .get(tabId)
     .then(async (tab) => {
-      if (!(await isFantuanGroup(tab.groupId))) {
+      if (!(await isQuickBuGroup(tab.groupId))) {
         lastUserActiveTabByWindow.set(windowId, tabId);
       }
     })
@@ -353,11 +353,11 @@ chrome.tabs.onCreated.addListener((tab) => {
     tab.groupId != null &&
     tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE
   ) {
-    isFantuanGroup(tab.groupId)
-      .then((inFantuanGroup) => {
+    isQuickBuGroup(tab.groupId)
+      .then((inQuickBuGroup) => {
         if (
           shouldUngroupCreatedTab(tab, {
-            inFantuanGroup,
+            inQuickBuGroup,
             isAgentCreated,
             isAgentOpenerActive,
           })
@@ -373,7 +373,7 @@ chrome.tabs.onCreated.addListener((tab) => {
   chrome.tabs
     .get(tab.openerTabId)
     .then(async (opener) => {
-      if (!opener || !(await isFantuanGroup(opener.groupId))) return;
+      if (!opener || !(await isQuickBuGroup(opener.groupId))) return;
 
       if (tab.groupId !== opener.groupId) {
         await chrome.tabs.group({
@@ -398,7 +398,7 @@ chrome.tabs.onCreated.addListener((tab) => {
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status !== "complete") return;
-  isFantuanGroup(tab?.groupId)
+  isQuickBuGroup(tab?.groupId)
     .then((managed) => {
       if (managed) {
         return ensureCursorPresent(tabId);
@@ -426,18 +426,18 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === "fantuan-keepalive") {
+  if (alarm.name === "quick-bu-keepalive") {
     connectWebSocket();
   }
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create("fantuan-keepalive", { periodInMinutes: 0.5 });
+  chrome.alarms.create("quick-bu-keepalive", { periodInMinutes: 0.5 });
   connectWebSocket();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create("fantuan-keepalive", { periodInMinutes: 0.5 });
+  chrome.alarms.create("quick-bu-keepalive", { periodInMinutes: 0.5 });
   connectWebSocket();
 });
 
@@ -1186,7 +1186,7 @@ async function renderAnnotationOverlay(tabId) {
   await evalInTab(
     tabId,
     `(() => {
-      const id = "__fantuan_annotate_overlay__";
+      const id = "__quick_bu_annotate_overlay__";
       document.getElementById(id)?.remove();
       const root = document.createElement("div");
       root.id = id;
@@ -1215,7 +1215,7 @@ async function renderAnnotationOverlay(tabId) {
 async function removeAnnotationOverlay(tabId) {
   await evalInTab(
     tabId,
-    `document.getElementById("__fantuan_annotate_overlay__")?.remove()`
+    `document.getElementById("__quick_bu_annotate_overlay__")?.remove()`
   ).catch(() => {});
 }
 
@@ -1706,5 +1706,5 @@ async function handleAction(action, params) {
 }
 
 // Kick off connection & alarm immediately when service worker boots
-chrome.alarms.create("fantuan-keepalive", { periodInMinutes: 0.5 });
+chrome.alarms.create("quick-bu-keepalive", { periodInMinutes: 0.5 });
 connectWebSocket();

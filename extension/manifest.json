@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Fantuan Browser Bridge",
+  "name": "Quick BU",
   "version": "0.1.0",
   "description": "Silent, Tab-Group-isolated browser automation bridge for AI agents (no remote-debugging modal dialogs).",
   "permissions": [
@@ -15,7 +15,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Fantuan Browser Bridge",
+    "default_title": "Quick BU",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
