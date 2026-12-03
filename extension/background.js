@@ -1,5 +1,8 @@
 import { resolveJavaScriptDialogAction } from "./dialog-policy.js";
-import { createAgentTabActionTracker } from "./tab-policy.js";
+import {
+  createAgentTabActionTracker,
+  shouldUngroupCreatedTab,
+} from "./tab-policy.js";
 import {
   DEFAULT_SHOW_CURSOR,
   buildCursorActionExpression,
@@ -240,6 +243,7 @@ const tabDialogs = new Map(); // tabId -> Array<{ type, message, url, handled, t
 const recentOpenedTabs = new Map(); // openerTabId -> Array<{ tabId, url }>
 const lastUserActiveTabByWindow = new Map(); // windowId -> tabId
 const agentTabActions = createAgentTabActionTracker();
+let pendingAgentTabCreates = 0;
 
 async function withAgentTabAction(tabId, fn) {
   agentTabActions.begin(tabId);
@@ -338,8 +342,34 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
 });
 
 chrome.tabs.onCreated.addListener((tab) => {
-  if (tab?.openerTabId == null || tab.id == null) return;
-  if (!agentTabActions.isActive(tab.openerTabId)) return;
+  if (tab?.id == null) return;
+  const isAgentCreated = pendingAgentTabCreates > 0 && !tab.active;
+  const isAgentOpenerActive =
+    tab.openerTabId != null && agentTabActions.isActive(tab.openerTabId);
+
+  if (
+    !isAgentCreated &&
+    !isAgentOpenerActive &&
+    tab.groupId != null &&
+    tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE
+  ) {
+    isFantuanGroup(tab.groupId)
+      .then((inFantuanGroup) => {
+        if (
+          shouldUngroupCreatedTab(tab, {
+            inFantuanGroup,
+            isAgentCreated,
+            isAgentOpenerActive,
+          })
+        ) {
+          return chrome.tabs.ungroup(tab.id);
+        }
+      })
+      .catch(() => {});
+    return;
+  }
+
+  if (tab.openerTabId == null || !isAgentOpenerActive) return;
   chrome.tabs
     .get(tab.openerTabId)
     .then(async (opener) => {
@@ -510,11 +540,17 @@ async function createSessionTab(session, url = "about:blank") {
   const windowId = await pickTargetWindowId(existingGroup);
 
   // Create silently in background (active: false) so user's current tab is never disturbed
-  const tab = await chrome.tabs.create({
-    url,
-    active: false,
-    windowId,
-  });
+  pendingAgentTabCreates += 1;
+  let tab;
+  try {
+    tab = await chrome.tabs.create({
+      url,
+      active: false,
+      windowId,
+    });
+  } finally {
+    pendingAgentTabCreates = Math.max(0, pendingAgentTabCreates - 1);
+  }
 
   let groupId;
   if (existingGroup) {
