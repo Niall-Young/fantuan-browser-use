@@ -184,9 +184,13 @@ Security notes:
 
 ## 4. 商店视觉素材清单（Graphic Assets）
 
-| 素材项 | 要求规格 | 当前状态 |
-| --- | --- | --- |
-| **Store Icon（商店图标）** | `128 x 128` PNG | 已就绪：`extension/icons/icon128.png` |
-| **Screenshots（功能截图）** | `1280 x 800` 或 `640 x 400`（1~5 张，JPEG 或 24-bit PNG 无透明通道） | 建议截取 2~3 张：1) Chrome 中 `Quick BU` 彩色 Tab Group + 扩展弹窗面板；2) 终端运行 `quick-bu` 与后台静默操作对比图 |
-| **Small Promo Tile（小宣传图，可选）** | `440 x 280` JPEG / 24-bit PNG | 可选 |
-| **Marquee Promo Tile（大宣传图，可选）** | `1400 x 560` JPEG / 24-bit PNG | 可选 |
+所有 Chrome Web Store 视觉素材均已按新版 **Quick BU** 名称与 LOGO 制作完成，保存在 `docs/chrome-web-store/assets/`，可直接上传至 Chrome Web Store Developer Dashboard：
+
+| 素材项 | 要求规格 | 当前状态 | 文件路径 |
+| --- | --- | --- | --- |
+| **Store Icon（商店图标）** | `128 x 128` PNG（RGBA） | 已就绪（与扩展内 `extension/icons/icon128.png` 完全一致） | `docs/chrome-web-store/assets/store-icon-128x128.png` |
+| **Screenshot 1（标签组隔离与控制面板）** | `1280 x 800` 24-bit RGB PNG（无透明通道） | 已就绪 | `docs/chrome-web-store/assets/screenshot-1-hero-1280x800.png` |
+| **Screenshot 2（CLI 后台静默自动化）** | `1280 x 800` 24-bit RGB PNG（无透明通道） | 已就绪 | `docs/chrome-web-store/assets/screenshot-2-silent-cli-1280x800.png` |
+| **Screenshot 3（100% 本地架构与零遥测）** | `1280 x 800` 24-bit RGB PNG（无透明通道） | 已就绪 | `docs/chrome-web-store/assets/screenshot-3-local-privacy-1280x800.png` |
+| **Small Promo Tile（小宣传图）** | `440 x 280` 24-bit RGB PNG（无透明通道） | 已就绪 | `docs/chrome-web-store/assets/promo-small-440x280.png` |
+| **Marquee Promo Tile（大宣传图）** | `1400 x 560` 24-bit RGB PNG（无透明通道） | 已就绪 | `docs/chrome-web-store/assets/promo-marquee-1400x560.png` |
