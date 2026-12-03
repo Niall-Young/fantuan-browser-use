@@ -81,29 +81,30 @@ export function buildCursorActionExpression({
           }
           .cursor-inner {
             position: relative;
-            transform-origin: 2px 2px;
+            transform-origin: 3px 3px;
             transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1);
-            filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.28));
+            filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.22)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12));
           }
           .cursor.pressing .cursor-inner {
             transform: scale(0.86);
           }
           .arrow {
             display: block;
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
+            overflow: visible;
           }
           .tag {
             position: absolute;
-            left: 16px;
-            top: 17px;
-            padding: 2px 6px;
+            left: 17px;
+            top: 19px;
+            padding: 2px 6.5px;
             border-radius: 999px;
-            background: #2563eb;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
-            font: 600 10px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font: 600 10px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             letter-spacing: 0.03em;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35), 0 0 0 1.5px rgba(255, 255, 255, 0.92);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32), 0 0 0 1.5px rgba(255, 255, 255, 0.95);
             white-space: nowrap;
             user-select: none;
           }
@@ -116,8 +117,8 @@ export function buildCursorActionExpression({
             margin-left: -14px;
             margin-top: -14px;
             border-radius: 999px;
-            border: 2px solid #2563eb;
-            background: rgba(37, 99, 235, 0.16);
+            border: 1.5px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.14);
             pointer-events: none;
             will-change: transform, opacity;
             animation: fantuan-ripple 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
@@ -125,10 +126,10 @@ export function buildCursorActionExpression({
           @keyframes fantuan-ripple {
             0% {
               transform: translate3d(var(--rx), var(--ry), 0) scale(0.35);
-              opacity: 0.95;
+              opacity: 0.92;
             }
             100% {
-              transform: translate3d(var(--rx), var(--ry), 0) scale(1.85);
+              transform: translate3d(var(--rx), var(--ry), 0) scale(1.9);
               opacity: 0;
             }
           }
@@ -147,8 +148,21 @@ export function buildCursorActionExpression({
         </style>
         <div class="cursor">
           <div class="cursor-inner">
-            <svg class="arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M3 2.5L19.5 11.2L12.4 13.1L9.6 19.8L3 2.5Z" fill="#2563eb" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+            <svg class="arrow" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="fantuan-arrow-grad" x1="3" y1="2" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 3.6 4.4 C 3.1 2.7 4.7 1.8 6.3 2.6 L 21.8 10.4 C 23.6 11.3 23.4 13.6 21.4 14.0 Q 12.4 13.4 11.8 22.0 C 11.6 23.9 9.3 24.2 8.7 22.4 L 3.6 4.4 Z"
+                fill="url(#fantuan-arrow-grad)"
+                stroke="#ffffff"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
             </svg>
             <span class="tag">AI</span>
           </div>
