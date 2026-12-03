@@ -144,7 +144,7 @@ npm run pack:extension
 
 ### 许可证
 
-MIT
+[MIT](LICENSE)
 
 [English](#english) · [返回顶部](#quick-bu)
 
@@ -280,6 +280,6 @@ npm run pack:extension
 
 ### License
 
-MIT
+[MIT](LICENSE)
 
 [中文](#中文) · [Back to top](#quick-bu)
