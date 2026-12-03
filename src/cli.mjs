@@ -225,12 +225,8 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       return 0;
     }
     if (res.updated) {
-      const skillLines =
-        res.skillLinks && res.skillLinks.length > 0
-          ? `\nLinked skill:\n${res.skillLinks.map((p) => `  - ${p}`).join("\n")}`
-          : "";
       io.out(
-        `Updated quick-bu: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${skillLines}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
+        `Updated quick-bu: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
       );
     } else {
       io.out(`Already up to date (${res.currentVersion}).`);

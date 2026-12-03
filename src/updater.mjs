@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { getInstallDir, getLocalVersion, getPort, getRepo } from "./config.mjs";
 import { stopDaemon } from "./client.mjs";
-import { ensureSymlink, getBundledSkillDir, installSkill } from "./skill.mjs";
+import { ensureSymlink } from "./skill.mjs";
 
 export function normalizeVersion(raw) {
   return String(raw || "")
@@ -212,19 +212,6 @@ export async function applyReleaseUpdate(options = {}) {
       ensureLocalBinLink(installDir, options.homeDir);
     }
 
-    let skillLinks = [];
-    if (options.ensureSkillLinks !== false) {
-      const bundledSkillDir = getBundledSkillDir(installDir);
-      if (fs.existsSync(path.join(bundledSkillDir, "SKILL.md"))) {
-        const skillResult = installSkill({
-          sourceDir: bundledSkillDir,
-          homeDir: options.homeDir,
-          targets: options.skillTargets,
-        });
-        skillLinks = skillResult.linked;
-      }
-    }
-
     const stopFn = options.stopDaemonFn || stopDaemon;
     const stopResult = await stopFn(options.port || getPort()).catch(() => ({
       stopped: false,
@@ -234,7 +221,6 @@ export async function applyReleaseUpdate(options = {}) {
       ...check,
       updated: true,
       installDir,
-      skillLinks,
       daemonStopped: Boolean(stopResult?.stopped),
     };
   } finally {

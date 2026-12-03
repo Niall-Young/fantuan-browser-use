@@ -60,11 +60,12 @@ test("checkForUpdate reports update availability and handles 404", async () => {
   );
 });
 
-test("applyReleaseUpdate extracts release tarball, swaps installDir, syncs skill links, and stops daemon", async () => {
+test("applyReleaseUpdate swaps installDir with bundled skill without modifying external agent skill dirs", async () => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "quick-bu-updater-test-"));
   const releaseSrc = path.join(workDir, "quick-bu-0.2.0");
   const installDir = path.join(workDir, "installed-app");
   const fakeHome = path.join(workDir, "home");
+  const externalSkill = path.join(workDir, "MySkills", "quick-bu");
   const tarballPath = path.join(workDir, "release.tar.gz");
 
   try {
@@ -72,7 +73,10 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, syncs skill
     fs.mkdirSync(path.join(releaseSrc, "bin"), { recursive: true });
     fs.mkdirSync(path.join(releaseSrc, "src"), { recursive: true });
     fs.mkdirSync(path.join(releaseSrc, "skill", "quick-bu"), { recursive: true });
+    fs.mkdirSync(externalSkill, { recursive: true });
+    fs.writeFileSync(path.join(externalSkill, "SKILL.md"), "# external\n");
     fs.mkdirSync(path.join(fakeHome, ".claude", "skills"), { recursive: true });
+    fs.symlinkSync(externalSkill, path.join(fakeHome, ".claude", "skills", "quick-bu"));
     fs.writeFileSync(
       path.join(releaseSrc, "package.json"),
       JSON.stringify({ name: "quick-bu", version: "0.2.0" })
@@ -142,20 +146,19 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, syncs skill
     const binMode = fs.statSync(path.join(installDir, "bin", "quick-bu")).mode & 0o111;
     assert.ok(binMode !== 0, "bin/quick-bu should be executable");
 
-    // Verify CLI binary symlink and bundled Skill symlinks updated together
+    // Verify CLI binary symlink and bundled Skill inside installDir are updated
     const binLink = path.join(fakeHome, ".local", "bin", "quick-bu");
     assert.equal(fs.readlinkSync(binLink), path.join(installDir, "bin", "quick-bu"));
+    assert.match(
+      fs.readFileSync(path.join(installDir, "skill", "quick-bu", "SKILL.md"), "utf8"),
+      /v0\.2\.0/
+    );
 
-    const expectedSkillSrc = path.join(installDir, "skill", "quick-bu");
-    const universalSkillLink = path.join(fakeHome, ".agents", "skills", "quick-bu");
+    // Verify update does NOT overwrite externally managed agent skill links or create new ones
     const claudeSkillLink = path.join(fakeHome, ".claude", "skills", "quick-bu");
-    const cursorSkillLink = path.join(fakeHome, ".cursor", "skills", "quick-bu");
-
-    assert.equal(fs.readlinkSync(universalSkillLink), expectedSkillSrc);
-    assert.equal(fs.readlinkSync(claudeSkillLink), expectedSkillSrc);
-    assert.equal(fs.existsSync(cursorSkillLink), false);
-    assert.match(fs.readFileSync(path.join(universalSkillLink, "SKILL.md"), "utf8"), /v0\.2\.0/);
-    assert.deepEqual(result.skillLinks.sort(), [universalSkillLink, claudeSkillLink].sort());
+    const universalSkillLink = path.join(fakeHome, ".agents", "skills", "quick-bu");
+    assert.equal(fs.readlinkSync(claudeSkillLink), externalSkill);
+    assert.equal(fs.existsSync(universalSkillLink), false);
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }

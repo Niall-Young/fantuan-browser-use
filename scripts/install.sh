@@ -6,6 +6,7 @@ VERSION="${QUICK_BU_VERSION:-latest}"
 STATE_DIR="${QUICK_BU_STATE_DIR:-$HOME/.quick-bu}"
 INSTALL_DIR="${QUICK_BU_APP_DIR:-$STATE_DIR/app}"
 BIN_DIR="$HOME/.local/bin"
+SKIP_SKILL="${QUICK_BU_SKIP_SKILL:-0}"
 TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 
 need_cmd() {
@@ -135,7 +136,7 @@ mkdir -p "$BIN_DIR"
 ln -sfn "$INSTALL_DIR/bin/quick-bu" "$BIN_DIR/quick-bu"
 echo "Installed CLI: $BIN_DIR/quick-bu -> $INSTALL_DIR/bin/quick-bu ($TAG_NAME)"
 
-if [ -f "$INSTALL_DIR/skill/quick-bu/SKILL.md" ]; then
+if [ "$SKIP_SKILL" != "1" ] && [ -f "$INSTALL_DIR/skill/quick-bu/SKILL.md" ]; then
   "$INSTALL_DIR/bin/quick-bu" skill install
 fi
 
