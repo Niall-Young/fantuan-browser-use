@@ -4,6 +4,7 @@ import path from "node:path";
 import { getDefaultSession, getLocalVersion, getPort } from "./config.mjs";
 import { getHealth, sendCommand, startDaemon, stopDaemon, waitForExtension } from "./client.mjs";
 import { applyReleaseUpdate } from "./updater.mjs";
+import { getSkillStatus, installSkill, uninstallSkill } from "./skill.mjs";
 
 const HELP_TEXT = `quick-bu — Silent, Tab-Group-isolated browser automation for AI agents
 
@@ -22,7 +23,9 @@ Commands:
   status                              Check daemon & Chrome extension status
   daemon <start|stop|restart|status>  Manage the local bridge daemon
   update [--check] [--force] [--repo owner/repo]
-                                      Check or install latest GitHub Release for CLI
+                                      Check or install latest GitHub Release (CLI + Skill)
+  skill <install|status|uninstall> [--target <dir>]
+                                      Install, inspect, or remove the bundled Agent Skill
   sessions                            List all active Quick BU Tab Groups
   open <url>                          Open a new background tab in this session's Tab Group
   goto <url>                          Navigate current session tab (or open if none)
@@ -81,6 +84,9 @@ export function parseArgs(argv) {
       opts.port = Number(argv[++i]);
     } else if (arg === "--repo") {
       opts.flags.repo = argv[++i];
+    } else if (arg === "--target") {
+      if (!opts.flags.targets) opts.flags.targets = [];
+      opts.flags.targets.push(argv[++i]);
     } else if (arg === "--check") {
       opts.flags.check = true;
     } else if (arg === "--force") {
@@ -219,13 +225,65 @@ export async function runCli(argv, io = { out: console.log, err: console.error }
       return 0;
     }
     if (res.updated) {
+      const skillLines =
+        res.skillLinks && res.skillLinks.length > 0
+          ? `\nLinked skill:\n${res.skillLinks.map((p) => `  - ${p}`).join("\n")}`
+          : "";
       io.out(
-        `Updated quick-bu: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
+        `Updated quick-bu: ${res.currentVersion} -> ${res.latestVersion} (${res.tagName})\nInstalled to: ${res.installDir}${skillLines}${res.daemonStopped ? "\nStopped old daemon; next command will start the new version." : ""}`
       );
     } else {
       io.out(`Already up to date (${res.currentVersion}).`);
     }
     return 0;
+  }
+
+  if (command === "skill") {
+    const sub = args[0] || "status";
+    const targets = opts.flags.targets;
+    if (sub === "install") {
+      const res = installSkill({ targets });
+      if (opts.json) {
+        io.out(JSON.stringify(res, null, 2));
+      } else {
+        io.out(
+          res.linked.map((dest) => `Linked Skill: ${dest} -> ${res.sourceDir}`).join("\n")
+        );
+      }
+      return 0;
+    }
+    if (sub === "uninstall") {
+      const res = uninstallSkill({ targets });
+      if (opts.json) {
+        io.out(JSON.stringify(res, null, 2));
+      } else if (res.removed.length === 0) {
+        io.out("No installed quick-bu Skill links found.");
+      } else {
+        io.out(res.removed.map((dest) => `Removed Skill: ${dest}`).join("\n"));
+      }
+      return 0;
+    }
+    if (sub === "status") {
+      const res = getSkillStatus({ targets });
+      if (opts.json) {
+        io.out(JSON.stringify(res, null, 2));
+      } else {
+        const lines = [`Bundled Skill: ${res.sourceDir} (${res.bundled ? "ok" : "missing"})`];
+        for (const t of res.targets) {
+          const state = t.installed
+            ? t.upToDate
+              ? "linked (up to date)"
+              : t.isSymlink
+                ? `linked -> ${t.linkTarget}`
+                : "installed (non-symlink)"
+            : "not installed";
+          lines.push(`  - ${t.path}: ${state}`);
+        }
+        io.out(lines.join("\n"));
+      }
+      return res.bundled ? 0 : 1;
+    }
+    throw new Error(`Unknown skill subcommand: ${sub}. Use install, status, or uninstall.`);
   }
 
   const baseParams = {

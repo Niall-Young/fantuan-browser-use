@@ -42,7 +42,13 @@
 
 #### 安装
 
-1. 运行本地安装脚本（将 `quick-bu` 软链到 `~/.local/bin`，并将 Skill 软链到 `~/.agents/skills` 及已存在的 `~/.gemini/antigravity-cli/skills`）：
+1. **一键安装 CLI + Skill**（推荐，从最新 GitHub Release 同时安装 `quick-bu` 到 `~/.local/bin`，并自动将内置 Skill 软链到 `~/.agents/skills` 及本机已存在的 Agent Skills 目录如 `~/.claude/skills`、`~/.codex/skills`、`~/.cursor/skills`、`~/.gemini/antigravity-cli/skills`）：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | sh
+```
+
+   如果你已克隆本仓库进行本地开发，也可以直接运行：
 
 ```sh
 npm run install-local
@@ -84,9 +90,13 @@ quick-bu -s demo screenshot /tmp/demo.png --annotate
 # 4. 任务完成后一键关闭该会话的所有标签页与分组
 quick-bu -s demo cleanup
 
-# 5. 检查或升级 CLI 到最新 GitHub Release
+# 5. 检查或升级到最新 GitHub Release（同时更新 CLI 与 Skill）
 quick-bu update --check
 quick-bu update
+
+# 6. 查看或重新挂载内置 Skill
+quick-bu skill status
+quick-bu skill install
 ```
 
 ### 配置
@@ -106,7 +116,8 @@ quick-bu update
 - `bin/quick-bu`：CLI 可执行入口
 - `skill/quick-bu/SKILL.md`：面向 AI Agent 的通用 Skill
 - `assets/`：品牌 SVG LOGO（`logo.svg`、`logo-icon.svg`）与 6 方案交互展示页（`logo-showcase.html`）
-- `scripts/install.mjs`：CLI 与 Skill 一键软链安装脚本
+- `scripts/install.sh`：面向终端用户的 GitHub Release 一键安装脚本（同时安装 CLI 与 Skill）
+- `scripts/install.mjs`：本地仓库开发模式 CLI 与 Skill 一键软链安装脚本
 - `scripts/pack-extension.mjs`：Chrome Web Store 扩展 ZIP 打包脚本（输出到 `dist/`）
 - `docs/chrome-web-store/listing.md`：Chrome Web Store 上架文案、权限理由与审核说明
 - `PRIVACY.md`：扩展隐私政策文档
@@ -161,7 +172,13 @@ MIT
 
 #### Install
 
-1. Run the local installer (symlinks `quick-bu` into `~/.local/bin` and symlinks the Skill into `~/.agents/skills` and, if present, `~/.gemini/antigravity-cli/skills`):
+1. **Install CLI + Skill together** (recommended — downloads the latest GitHub Release, links `quick-bu` into `~/.local/bin`, and symlinks the bundled Skill into `~/.agents/skills` plus any detected agent skill directories such as `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`, and `~/.gemini/antigravity-cli/skills`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | sh
+```
+
+   For local development from a cloned repository, run:
 
 ```sh
 npm run install-local
@@ -203,9 +220,13 @@ quick-bu -s demo screenshot /tmp/demo.png --annotate
 # 4. Close all tabs in this session's Tab Group when finished
 quick-bu -s demo cleanup
 
-# 5. Check for or install the latest GitHub Release for the CLI
+# 5. Check for or install the latest GitHub Release (updates both CLI and Skill together)
 quick-bu update --check
 quick-bu update
+
+# 6. Inspect or re-link the bundled Agent Skill
+quick-bu skill status
+quick-bu skill install
 ```
 
 ### Configuration
@@ -225,7 +246,8 @@ quick-bu update
 - `bin/quick-bu`: Executable CLI entrypoint
 - `skill/quick-bu/SKILL.md`: Universal Skill for AI agents
 - `assets/`: Brand SVG logo files (`logo.svg`, `logo-icon.svg`) and 6-variant interactive showcase (`logo-showcase.html`)
-- `scripts/install.mjs`: Local symlink installer for CLI and Skill
+- `scripts/install.sh`: One-line GitHub Release installer for end users (installs CLI and Skill together)
+- `scripts/install.mjs`: Local symlink installer for CLI and Skill during development
 - `scripts/pack-extension.mjs`: Chrome Web Store extension ZIP packager (outputs to `dist/`)
 - `docs/chrome-web-store/listing.md`: Chrome Web Store listing copy, permission justifications, and reviewer notes
 - `PRIVACY.md`: Extension privacy policy

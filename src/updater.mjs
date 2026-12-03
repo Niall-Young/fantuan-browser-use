@@ -4,6 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { getInstallDir, getLocalVersion, getPort, getRepo } from "./config.mjs";
 import { stopDaemon } from "./client.mjs";
+import { ensureSymlink, getBundledSkillDir, installSkill } from "./skill.mjs";
 
 export function normalizeVersion(raw) {
   return String(raw || "")
@@ -129,19 +130,10 @@ function findExtractedRoot(extractDir) {
   throw new Error("Release archive is missing expected CLI files (package.json, bin/, src/)");
 }
 
-function ensureLocalBinLink(installDir) {
-  const localBin = path.join(os.homedir(), ".local", "bin", "quick-bu");
+function ensureLocalBinLink(installDir, homeDir = os.homedir()) {
+  const localBin = path.join(homeDir, ".local", "bin", "quick-bu");
   const target = path.join(installDir, "bin", "quick-bu");
-  fs.mkdirSync(path.dirname(localBin), { recursive: true });
-  try {
-    const stat = fs.lstatSync(localBin);
-    if (stat.isSymbolicLink() || stat.isFile()) {
-      fs.unlinkSync(localBin);
-    }
-  } catch {
-    // does not exist
-  }
-  fs.symlinkSync(target, localBin);
+  ensureSymlink(target, localBin);
 }
 
 export async function applyReleaseUpdate(options = {}) {
@@ -191,6 +183,12 @@ export async function applyReleaseUpdate(options = {}) {
     fs.cpSync(path.join(extractedRoot, "src"), path.join(stagingDir, "src"), {
       recursive: true,
     });
+    const extractedSkillDir = path.join(extractedRoot, "skill");
+    if (fs.existsSync(extractedSkillDir)) {
+      fs.cpSync(extractedSkillDir, path.join(stagingDir, "skill"), {
+        recursive: true,
+      });
+    }
     fs.chmodSync(path.join(stagingDir, "bin", "quick-bu"), 0o755);
 
     const hadExisting = fs.existsSync(installDir);
@@ -211,7 +209,20 @@ export async function applyReleaseUpdate(options = {}) {
     }
 
     if (options.ensureBinLink !== false) {
-      ensureLocalBinLink(installDir);
+      ensureLocalBinLink(installDir, options.homeDir);
+    }
+
+    let skillLinks = [];
+    if (options.ensureSkillLinks !== false) {
+      const bundledSkillDir = getBundledSkillDir(installDir);
+      if (fs.existsSync(path.join(bundledSkillDir, "SKILL.md"))) {
+        const skillResult = installSkill({
+          sourceDir: bundledSkillDir,
+          homeDir: options.homeDir,
+          targets: options.skillTargets,
+        });
+        skillLinks = skillResult.linked;
+      }
     }
 
     const stopFn = options.stopDaemonFn || stopDaemon;
@@ -223,6 +234,7 @@ export async function applyReleaseUpdate(options = {}) {
       ...check,
       updated: true,
       installDir,
+      skillLinks,
       daemonStopped: Boolean(stopResult?.stopped),
     };
   } finally {

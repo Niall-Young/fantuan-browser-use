@@ -3,6 +3,12 @@
   "version": "0.1.2",
   "description": "Silent, Tab-Group-isolated browser automation for AI agents via Chrome MV3 extension + local daemon + CLI",
   "type": "module",
+  "files": [
+    "bin/",
+    "src/",
+    "skill/",
+    "README.md"
+  ],
   "bin": {
     "quick-bu": "./bin/quick-bu"
   },

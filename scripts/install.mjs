@@ -3,27 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ensureSymlink, getBundledSkillDir, installSkill } from "../src/skill.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 const BIN_SRC = path.join(REPO_ROOT, "bin", "quick-bu");
-const SKILL_SRC = path.join(REPO_ROOT, "skill", "quick-bu");
+const SKILL_SRC = getBundledSkillDir(REPO_ROOT);
 const EXT_DIR = path.join(REPO_ROOT, "extension");
-
-function ensureSymlink(target, linkPath) {
-  fs.mkdirSync(path.dirname(linkPath), { recursive: true });
-  try {
-    const stat = fs.lstatSync(linkPath);
-    if (stat.isSymbolicLink() || stat.isFile()) {
-      fs.unlinkSync(linkPath);
-    } else if (stat.isDirectory()) {
-      fs.rmSync(linkPath, { recursive: true, force: true });
-    }
-  } catch {
-    // does not exist
-  }
-  fs.symlinkSync(target, linkPath);
-}
 
 // 1. Ensure CLI is executable and symlinked into ~/.local/bin
 fs.chmodSync(BIN_SRC, 0o755);
@@ -31,19 +17,9 @@ const localBin = path.join(os.homedir(), ".local", "bin", "quick-bu");
 ensureSymlink(BIN_SRC, localBin);
 console.log(`Linked CLI:   ${localBin} -> ${BIN_SRC}`);
 
-// 2. Install Skill into universal ~/.agents/skills (Codex / Claude Code / Orca)
-const skillTargets = [
-  path.join(os.homedir(), ".agents", "skills", "quick-bu"),
-];
-
-// Also link into Antigravity skills dir if present
-const agySkillsDir = path.join(os.homedir(), ".gemini", "antigravity-cli", "skills");
-if (fs.existsSync(agySkillsDir)) {
-  skillTargets.push(path.join(agySkillsDir, "quick-bu"));
-}
-
-for (const dest of skillTargets) {
-  ensureSymlink(SKILL_SRC, dest);
+// 2. Link bundled Skill into universal ~/.agents/skills and detected agent skill dirs
+const { linked } = installSkill({ sourceDir: SKILL_SRC });
+for (const dest of linked) {
   console.log(`Linked Skill: ${dest} -> ${SKILL_SRC}`);
 }
 

@@ -60,16 +60,19 @@ test("checkForUpdate reports update availability and handles 404", async () => {
   );
 });
 
-test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops daemon", async () => {
+test("applyReleaseUpdate extracts release tarball, swaps installDir, syncs skill links, and stops daemon", async () => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "quick-bu-updater-test-"));
   const releaseSrc = path.join(workDir, "quick-bu-0.2.0");
   const installDir = path.join(workDir, "installed-app");
+  const fakeHome = path.join(workDir, "home");
   const tarballPath = path.join(workDir, "release.tar.gz");
 
   try {
     // Build a fake release archive matching GitHub's tarball structure
     fs.mkdirSync(path.join(releaseSrc, "bin"), { recursive: true });
     fs.mkdirSync(path.join(releaseSrc, "src"), { recursive: true });
+    fs.mkdirSync(path.join(releaseSrc, "skill", "quick-bu"), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, ".claude", "skills"), { recursive: true });
     fs.writeFileSync(
       path.join(releaseSrc, "package.json"),
       JSON.stringify({ name: "quick-bu", version: "0.2.0" })
@@ -81,6 +84,10 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
     fs.writeFileSync(
       path.join(releaseSrc, "src", "cli.mjs"),
       "export const version = '0.2.0';\n"
+    );
+    fs.writeFileSync(
+      path.join(releaseSrc, "skill", "quick-bu", "SKILL.md"),
+      "---\nname: quick-bu\n---\n# v0.2.0\n"
     );
 
     execFileSync("tar", ["-czf", tarballPath, "-C", workDir, "quick-bu-0.2.0"]);
@@ -114,7 +121,7 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
       repo: "Niall-Young/quick-bu",
       currentVersion: "0.1.0",
       installDir,
-      ensureBinLink: false,
+      homeDir: fakeHome,
       fetchImpl: mockFetch,
       stopDaemonFn: async () => {
         daemonStopCalled = true;
@@ -134,6 +141,21 @@ test("applyReleaseUpdate extracts release tarball, swaps installDir, and stops d
     assert.equal(fs.existsSync(path.join(installDir, "src", "old.mjs")), false);
     const binMode = fs.statSync(path.join(installDir, "bin", "quick-bu")).mode & 0o111;
     assert.ok(binMode !== 0, "bin/quick-bu should be executable");
+
+    // Verify CLI binary symlink and bundled Skill symlinks updated together
+    const binLink = path.join(fakeHome, ".local", "bin", "quick-bu");
+    assert.equal(fs.readlinkSync(binLink), path.join(installDir, "bin", "quick-bu"));
+
+    const expectedSkillSrc = path.join(installDir, "skill", "quick-bu");
+    const universalSkillLink = path.join(fakeHome, ".agents", "skills", "quick-bu");
+    const claudeSkillLink = path.join(fakeHome, ".claude", "skills", "quick-bu");
+    const cursorSkillLink = path.join(fakeHome, ".cursor", "skills", "quick-bu");
+
+    assert.equal(fs.readlinkSync(universalSkillLink), expectedSkillSrc);
+    assert.equal(fs.readlinkSync(claudeSkillLink), expectedSkillSrc);
+    assert.equal(fs.existsSync(cursorSkillLink), false);
+    assert.match(fs.readFileSync(path.join(universalSkillLink, "SKILL.md"), "utf8"), /v0\.2\.0/);
+    assert.deepEqual(result.skillLinks.sort(), [universalSkillLink, claudeSkillLink].sort());
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
