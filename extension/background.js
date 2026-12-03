@@ -366,6 +366,17 @@ chrome.tabs.onCreated.addListener((tab) => {
     .catch(() => {});
 });
 
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete") return;
+  isFantuanGroup(tab?.groupId)
+    .then((managed) => {
+      if (managed) {
+        return ensureCursorPresent(tabId);
+      }
+    })
+    .catch(() => {});
+});
+
 chrome.tabs.onRemoved.addListener((tabId) => {
   attachedTabs.delete(tabId);
   tabRefMaps.delete(tabId);
@@ -422,6 +433,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (!enabled) {
         await Promise.allSettled(
           Array.from(attachedTabs).map((tabId) => removeCursorOverlay(tabId))
+        );
+      } else {
+        await Promise.allSettled(
+          Array.from(attachedTabs).map((tabId) => ensureCursorPresent(tabId))
         );
       }
       sendResponse({ ok: true, showCursor: showCursorEnabled });
@@ -721,13 +736,17 @@ async function resolveTargetCoords(tabId, params) {
   throw new Error("Provide a @ref, --selector, or x y coordinates.");
 }
 
-async function showCursorAction(tabId, { x, y, action = "click", clickCount = 1 }) {
+async function showCursorAction(tabId, { x, y, action = "click", clickCount = 1 } = {}) {
   await ensureSettingsLoaded();
   if (!showCursorEnabled) return;
   await evalInTab(
     tabId,
     buildCursorActionExpression({ x, y, action, clickCount })
   ).catch(() => {});
+}
+
+async function ensureCursorPresent(tabId) {
+  await showCursorAction(tabId, { action: "idle" });
 }
 
 async function setCursorVisibility(tabId, visible) {
@@ -1216,6 +1235,7 @@ async function handleAction(action, params) {
       const url = params.url || "about:blank";
       const { tab, groupId } = await createSessionTab(session, url);
       const loaded = await waitForTabComplete(tab.id, params.timeoutMs || 15_000);
+      await ensureCursorPresent(loaded.id);
       return {
         session,
         groupId,
@@ -1243,6 +1263,7 @@ async function handleAction(action, params) {
       }
       tabRefMaps.delete(tabId);
       const loaded = await waitForTabComplete(tabId, params.timeoutMs || 15_000);
+      await ensureCursorPresent(loaded.id);
       return {
         session,
         groupId,
@@ -1283,6 +1304,7 @@ async function handleAction(action, params) {
       const { tab, groupId } = await resolveSessionTab(session, params.tabId);
       await chrome.windows.update(tab.windowId, { focused: true });
       await chrome.tabs.update(tab.id, { active: true });
+      await ensureCursorPresent(tab.id);
       return {
         session,
         groupId,
@@ -1323,6 +1345,7 @@ async function handleAction(action, params) {
 
     case "snapshot": {
       const { tab } = await resolveSessionTab(session, params.tabId);
+      await ensureCursorPresent(tab.id);
       return buildSnapshot(tab.id, {
         interactiveOnly: Boolean(params.interactiveOnly),
         viewportOnly: Boolean(params.viewportOnly),

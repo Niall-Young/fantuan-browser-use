@@ -19,7 +19,7 @@ test("normalizeShowCursor defaults to true for non-boolean values", () => {
   assert.equal(normalizeShowCursor(false), false);
 });
 
-test("buildCursorActionExpression produces valid JS with rounded coords and click defaults", () => {
+test("buildCursorActionExpression produces valid persistent arrow JS without AI badge", () => {
   const expr = buildCursorActionExpression({
     x: 123.6,
     y: 456.2,
@@ -30,25 +30,33 @@ test("buildCursorActionExpression produces valid JS with rounded coords and clic
   // Verify the generated snippet parses as valid JavaScript
   assert.doesNotThrow(() => new Function(`return (${expr});`));
   assert.match(expr, new RegExp(CURSOR_OVERLAY_ID));
-  assert.match(expr, /const x = 124;/);
-  assert.match(expr, /const y = 456;/);
+  assert.match(expr, /const rawX = 124;/);
+  assert.match(expr, /const rawY = 456;/);
   assert.match(expr, /const action = "click";/);
   assert.match(expr, /const clickCount = 2;/);
+  assert.doesNotMatch(expr, /class="tag"/);
+  assert.doesNotMatch(expr, /hideTimer/);
 });
 
-test("buildCursorActionExpression sanitizes invalid coords, action, and clickCount", () => {
-  const expr = buildCursorActionExpression({
+test("buildCursorActionExpression supports idle presence and sanitizes invalid coords", () => {
+  const idleExpr = buildCursorActionExpression({ action: "idle" });
+  assert.doesNotThrow(() => new Function(`return (${idleExpr});`));
+  assert.match(idleExpr, /const rawX = null;/);
+  assert.match(idleExpr, /const rawY = null;/);
+  assert.match(idleExpr, /const action = "idle";/);
+
+  const badExpr = buildCursorActionExpression({
     x: Number.NaN,
     y: "bad",
     action: "hover",
     clickCount: 99,
   });
 
-  assert.doesNotThrow(() => new Function(`return (${expr});`));
-  assert.match(expr, /const x = 0;/);
-  assert.match(expr, /const y = 0;/);
-  assert.match(expr, /const action = "hover";/);
-  assert.match(expr, /const clickCount = 3;/);
+  assert.doesNotThrow(() => new Function(`return (${badExpr});`));
+  assert.match(badExpr, /const rawX = null;/);
+  assert.match(badExpr, /const rawY = null;/);
+  assert.match(badExpr, /const action = "hover";/);
+  assert.match(badExpr, /const clickCount = 3;/);
 });
 
 test("buildCursorVisibilityExpression toggles visibility for clean screenshots", () => {
