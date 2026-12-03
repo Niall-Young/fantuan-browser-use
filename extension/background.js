@@ -1,6 +1,7 @@
 import { resolveJavaScriptDialogAction } from "./dialog-policy.js";
 import {
   createAgentTabActionTracker,
+  createWindowFocusTracker,
   shouldUngroupCreatedTab,
 } from "./tab-policy.js";
 import {
@@ -241,7 +242,8 @@ async function connectWebSocket() {
 const fileChooserWaiters = new Map(); // tabId -> { resolve, reject, timer }
 const tabDialogs = new Map(); // tabId -> Array<{ type, message, url, handled, ts }>
 const recentOpenedTabs = new Map(); // openerTabId -> Array<{ tabId, url }>
-const lastUserActiveTabByWindow = new Map(); // windowId -> tabId
+const windowFocusTracker = createWindowFocusTracker();
+const activationSeqByWindow = new Map(); // windowId -> monotonic sequence number
 const agentTabActions = createAgentTabActionTracker();
 let pendingAgentTabCreates = 0;
 
@@ -330,13 +332,33 @@ chrome.debugger.onDetach.addListener((source) => {
   }
 });
 
+async function seedWindowFocusState() {
+  try {
+    const activeTabs = await chrome.tabs.query({ active: true });
+    await Promise.allSettled(
+      activeTabs.map(async (tab) => {
+        if (tab?.id == null || tab.windowId == null) return;
+        const inQuickBu = await isQuickBuGroup(tab.groupId);
+        windowFocusTracker.seedActivation(tab.windowId, tab.id, inQuickBu);
+      })
+    );
+  } catch {
+    // ignore startup query errors
+  }
+}
+
 chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
+  if (windowFocusTracker.consumeIgnoredActivation(tabId)) {
+    return;
+  }
+  const seq = (activationSeqByWindow.get(windowId) || 0) + 1;
+  activationSeqByWindow.set(windowId, seq);
   chrome.tabs
     .get(tabId)
     .then(async (tab) => {
-      if (!(await isQuickBuGroup(tab.groupId))) {
-        lastUserActiveTabByWindow.set(windowId, tabId);
-      }
+      const inQuickBu = await isQuickBuGroup(tab.groupId);
+      if (activationSeqByWindow.get(windowId) !== seq) return;
+      windowFocusTracker.recordActivation(windowId, tabId, inQuickBu);
     })
     .catch(() => {});
 });
@@ -370,6 +392,12 @@ chrome.tabs.onCreated.addListener((tab) => {
   }
 
   if (tab.openerTabId == null || !isAgentOpenerActive) return;
+  const restoreTabId = tab.active
+    ? windowFocusTracker.getRestoreTabId(tab.windowId, tab.id)
+    : null;
+  if (tab.active) {
+    windowFocusTracker.ignoreNextActivation(tab.id);
+  }
   chrome.tabs
     .get(tab.openerTabId)
     .then(async (opener) => {
@@ -387,9 +415,12 @@ chrome.tabs.onCreated.addListener((tab) => {
       recentOpenedTabs.set(opener.id, opened);
 
       if (tab.active) {
-        const prevUserTabId = lastUserActiveTabByWindow.get(tab.windowId);
-        if (prevUserTabId != null && prevUserTabId !== tab.id) {
-          await chrome.tabs.update(prevUserTabId, { active: true }).catch(() => {});
+        if (restoreTabId != null) {
+          await chrome.tabs.update(restoreTabId, { active: true }).catch(() => {});
+        } else {
+          const seq = (activationSeqByWindow.get(tab.windowId) || 0) + 1;
+          activationSeqByWindow.set(tab.windowId, seq);
+          windowFocusTracker.recordActivation(tab.windowId, tab.id, true);
         }
       }
     })
@@ -413,11 +444,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   tabDialogs.delete(tabId);
   recentOpenedTabs.delete(tabId);
   agentTabActions.clear(tabId);
-  for (const [winId, activeId] of lastUserActiveTabByWindow.entries()) {
-    if (activeId === tabId) {
-      lastUserActiveTabByWindow.delete(winId);
-    }
-  }
+  windowFocusTracker.clearTab(tabId);
   for (const [sess, cur] of sessionCurrentTab.entries()) {
     if (cur === tabId) {
       sessionCurrentTab.delete(sess);
@@ -1707,4 +1734,5 @@ async function handleAction(action, params) {
 
 // Kick off connection & alarm immediately when service worker boots
 chrome.alarms.create("quick-bu-keepalive", { periodInMinutes: 0.5 });
+seedWindowFocusState();
 connectWebSocket();

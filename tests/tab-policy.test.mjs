@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_AGENT_ACTION_GRACE_MS,
+  DEFAULT_IGNORED_ACTIVATION_TTL_MS,
   createAgentTabActionTracker,
+  createWindowFocusTracker,
   isNewTabUrl,
   shouldUngroupCreatedTab,
 } from "../extension/tab-policy.js";
@@ -141,4 +143,70 @@ test("shouldUngroupCreatedTab preserves agent tabs, normal user links, and non-Q
     ),
     false
   );
+});
+
+test("windowFocusTracker restores unmanaged tab when user is outside Quick BU", () => {
+  const tracker = createWindowFocusTracker();
+  tracker.recordActivation(1, 10, false);
+
+  assert.equal(tracker.getRestoreTabId(1, 20), 10);
+  assert.equal(tracker.getRestoreTabId(1, 10), null);
+  assert.equal(tracker.getRestoreTabId(2, 20), null);
+});
+
+test("windowFocusTracker does not bounce back to old unmanaged tab when user is watching a Quick BU tab", () => {
+  const tracker = createWindowFocusTracker();
+
+  // User starts on unmanaged tab 10, then clicks into Quick BU tab 11 to watch AI
+  tracker.recordActivation(1, 10, false);
+  assert.equal(tracker.getRestoreTabId(1, 12), 10);
+
+  tracker.recordActivation(1, 11, true);
+  assert.equal(tracker.getRestoreTabId(1, 12), null);
+
+  // User returns to unmanaged tab 13 -> restore resumes for future background AI popups
+  tracker.recordActivation(1, 13, false);
+  assert.equal(tracker.getRestoreTabId(1, 14), 13);
+});
+
+test("windowFocusTracker ignores one-shot agent popup activation and expires after TTL", () => {
+  let clock = 1000;
+  const tracker = createWindowFocusTracker({
+    ignoreTtlMs: DEFAULT_IGNORED_ACTIVATION_TTL_MS,
+    now: () => clock,
+  });
+
+  tracker.recordActivation(1, 10, false);
+  tracker.ignoreNextActivation(20);
+
+  // First activation of agent-opened tab 20 is ignored
+  assert.equal(tracker.consumeIgnoredActivation(20), true);
+  // Subsequent manual click on tab 20 is not ignored
+  assert.equal(tracker.consumeIgnoredActivation(20), false);
+
+  // Unconsumed ignored activation expires after TTL
+  tracker.ignoreNextActivation(21);
+  clock += DEFAULT_IGNORED_ACTIVATION_TTL_MS + 1;
+  assert.equal(tracker.consumeIgnoredActivation(21), false);
+});
+
+test("windowFocusTracker seeds initial state without overwriting live activations and cleans up closed tabs", () => {
+  const tracker = createWindowFocusTracker();
+
+  tracker.seedActivation(1, 10, false);
+  assert.equal(tracker.getRestoreTabId(1, 20), 10);
+
+  // Live activation takes precedence over later seed
+  tracker.recordActivation(2, 30, true);
+  tracker.seedActivation(2, 31, false);
+  assert.equal(tracker.getRestoreTabId(2, 40), null);
+
+  // Closing tracked tab clears only that window's entry
+  tracker.clearTab(10);
+  assert.equal(tracker.getRestoreTabId(1, 20), null);
+
+  // Closing unrelated tab keeps current window state intact
+  tracker.recordActivation(1, 15, false);
+  tracker.clearTab(99);
+  assert.equal(tracker.getRestoreTabId(1, 20), 15);
 });
