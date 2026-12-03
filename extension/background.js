@@ -1,4 +1,11 @@
 import { resolveJavaScriptDialogAction } from "./dialog-policy.js";
+import {
+  DEFAULT_SHOW_CURSOR,
+  buildCursorActionExpression,
+  buildCursorRemoveExpression,
+  buildCursorVisibilityExpression,
+  normalizeShowCursor,
+} from "./cursor-overlay.js";
 
 const DEFAULT_PORT = 19222;
 const GROUP_PREFIX = "Fantuan";
@@ -62,6 +69,8 @@ const KEY_DEFINITIONS = {
 
 let ws = null;
 let currentPort = DEFAULT_PORT;
+let showCursorEnabled = DEFAULT_SHOW_CURSOR;
+let settingsLoaded = false;
 let reconnectTimer = null;
 let pingTimer = null;
 let reconnectAttempt = 0;
@@ -105,11 +114,24 @@ function updateBadge(connected) {
   });
 }
 
-async function loadPort() {
-  const stored = await chrome.storage.local.get(["port"]);
+async function loadSettings() {
+  const stored = await chrome.storage.local.get(["port", "showCursor"]);
   const p = Number(stored.port);
   currentPort = Number.isFinite(p) && p >= 1 && p <= 65535 ? p : DEFAULT_PORT;
-  return currentPort;
+  showCursorEnabled = normalizeShowCursor(stored.showCursor);
+  settingsLoaded = true;
+  return { port: currentPort, showCursor: showCursorEnabled };
+}
+
+async function ensureSettingsLoaded() {
+  if (!settingsLoaded) {
+    await loadSettings();
+  }
+}
+
+async function loadPort() {
+  const { port } = await loadSettings();
+  return port;
 }
 
 function scheduleReconnect() {
@@ -369,12 +391,27 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
     if (msg.type === "popup:status") {
+      await ensureSettingsLoaded();
       const sessions = await listSessions();
       sendResponse({
         connected: Boolean(ws && ws.readyState === WebSocket.OPEN),
         port: currentPort,
+        showCursor: showCursorEnabled,
         sessions,
       });
+      return;
+    }
+    if (msg.type === "popup:set-show-cursor") {
+      const enabled = normalizeShowCursor(Boolean(msg.enabled));
+      await chrome.storage.local.set({ showCursor: enabled });
+      showCursorEnabled = enabled;
+      settingsLoaded = true;
+      if (!enabled) {
+        await Promise.allSettled(
+          Array.from(attachedTabs).map((tabId) => removeCursorOverlay(tabId))
+        );
+      }
+      sendResponse({ ok: true, showCursor: showCursorEnabled });
       return;
     }
     if (msg.type === "popup:set-port") {
@@ -671,7 +708,28 @@ async function resolveTargetCoords(tabId, params) {
   throw new Error("Provide a @ref, --selector, or x y coordinates.");
 }
 
+async function showCursorAction(tabId, { x, y, action = "click", clickCount = 1 }) {
+  await ensureSettingsLoaded();
+  if (!showCursorEnabled) return;
+  await evalInTab(
+    tabId,
+    buildCursorActionExpression({ x, y, action, clickCount })
+  ).catch(() => {});
+}
+
+async function setCursorVisibility(tabId, visible) {
+  await evalInTab(tabId, buildCursorVisibilityExpression(visible)).catch(() => {});
+}
+
+async function removeCursorOverlay(tabId) {
+  await evalInTab(tabId, buildCursorRemoveExpression()).catch(() => {});
+}
+
 async function clickAt(tabId, x, y, button = "left", clickCount = 1) {
+  await showCursorAction(tabId, { x, y, action: "click", clickCount });
+  if (showCursorEnabled) {
+    await sleep(60);
+  }
   await cdp(tabId, "Input.dispatchMouseEvent", {
     type: "mouseMoved",
     x,
@@ -1270,6 +1328,7 @@ async function handleAction(action, params) {
     case "hover": {
       const { tab } = await resolveSessionTab(session, params.tabId);
       const coords = await resolveTargetCoords(tab.id, params);
+      await showCursorAction(tab.id, { x: coords.x, y: coords.y, action: "hover" });
       await cdp(tab.id, "Input.dispatchMouseEvent", {
         type: "mouseMoved",
         x: coords.x,
@@ -1422,6 +1481,7 @@ async function handleAction(action, params) {
         captureParams.captureBeyondViewport = true;
       }
       let annotatedCount = 0;
+      await setCursorVisibility(tab.id, false);
       if (params.annotate) {
         annotatedCount = await renderAnnotationOverlay(tab.id);
       }
@@ -1438,6 +1498,7 @@ async function handleAction(action, params) {
         if (params.annotate) {
           await removeAnnotationOverlay(tab.id);
         }
+        await setCursorVisibility(tab.id, true);
       }
     }
 

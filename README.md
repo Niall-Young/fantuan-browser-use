@@ -21,6 +21,7 @@
 - **零弹窗复用登录态**：直接运行在你的日常 Chrome 中，共享 Cookie 与登录会话。
 - **Tab Group 多 Agent 隔离**：通过 `-s / --session <name>` 或 `FANTUAN_BROWSER_SESSION` 为每个任务创建独立颜色分组，支持一键 `cleanup` 清理，且严格禁止触碰分组外的用户个人标签页。
 - **后台静默操控与截图**：基于 Tab 级 `chrome.debugger`（CDP 1.3），支持视口感知与状态标注的无障碍树快照（`snapshot --interactive --viewport-only` 输出 `@1`, `@2` 短句柄与滚动进度）、点击、悬停（`hover`）、下拉选择（`select`）、输入、按键、滚动、静默文件上传（`upload`，绕过系统 Finder 弹窗）、JS 弹窗自动防卡死、新开 `target="_blank"` 标签页自动收入当前分组、JS 执行、原始 CDP 调用以及带 `@ref` 编号标注的静默截图（`screenshot --annotate`）。
+- **可视化 AI 点击光标**：执行点击或悬停时，在受管标签页内渲染轻量级 Shadow DOM 虚拟箭头与点击波纹（截图时自动隐藏，不污染画面），可在扩展弹窗中随时通过 **AI Click Cursor** 开关启用或关闭。
 - **零外部依赖**：纯 Node.js ESM 实现 RFC 6455 WebSocket 服务端与 HTTP 桥接守护进程，严格校验 `chrome-extension://` Origin 防止跨站劫持。
 - **开箱即用的通用 Skill**：提供 `skill/fantuan-browser/SKILL.md` 及一键安装脚本，适配 Orca 下的多个 AI Agent。
 
@@ -92,7 +93,7 @@ fantuan-browser update
 
 ### 项目结构
 
-- `extension/`：Chrome MV3 扩展（`manifest.json`、`background.js`、`popup.html`、`popup.js`、`icons/`）
+- `extension/`：Chrome MV3 扩展（`manifest.json`、`background.js`、`cursor-overlay.js`、`popup.html`、`popup.js`、`icons/`）
 - `src/`：零依赖本地守护进程、RFC 6455 WebSocket 服务端与 CLI 实现
 - `bin/fantuan-browser`：CLI 可执行入口
 - `skill/fantuan-browser/SKILL.md`：面向 AI Agent 的通用 Skill
@@ -138,6 +139,7 @@ MIT
 - **Zero modal dialogs & shared logins**: Runs inside your regular Chrome profile, preserving cookies and authenticated sessions.
 - **Per-session Tab Group isolation**: Pass `-s / --session <name>` (or `FANTUAN_BROWSER_SESSION`) to give each concurrent agent its own color-coded Tab Group with one-command `cleanup`, while strictly refusing to touch unmanaged personal tabs.
 - **Silent background control & screenshots**: Uses tab-scoped `chrome.debugger` (CDP 1.3) for viewport-aware Accessibility Tree snapshots (`snapshot --interactive --viewport-only` with short `@1`, `@2` refs, element states, and scroll progress), clicks, `hover`, `select`, text insertion, key combos, scrolling, silent file uploads (`upload`, bypassing OS Finder dialogs), auto-handled JS dialogs, automatic capture of `target="_blank"` child tabs into the session Tab Group, JS evaluation, raw CDP passthrough, and Set-of-Mark annotated screenshots (`screenshot --annotate`).
+- **Visual AI click cursor**: Renders a lightweight Shadow DOM pointer arrow and click ripple in managed tabs during clicks and hovers (automatically hidden during screenshots), with an **AI Click Cursor** toggle in the extension popup.
 - **Zero runtime dependencies**: Pure Node.js ESM RFC 6455 WebSocket server and HTTP bridge daemon with strict `chrome-extension://` Origin validation against Cross-Site WebSocket Hijacking.
 - **Universal Agent Skill**: Ships `skill/fantuan-browser/SKILL.md` and a one-command local installer for agents running in Orca (Claude Code, Codex, Antigravity, etc.).
 
@@ -209,7 +211,7 @@ fantuan-browser update
 
 ### Project Structure
 
-- `extension/`: Chrome MV3 extension (`manifest.json`, `background.js`, `popup.html`, `popup.js`, `icons/`)
+- `extension/`: Chrome MV3 extension (`manifest.json`, `background.js`, `cursor-overlay.js`, `popup.html`, `popup.js`, `icons/`)
 - `src/`: Zero-dependency local daemon, RFC 6455 WebSocket server, and CLI implementation
 - `bin/fantuan-browser`: Executable CLI entrypoint
 - `skill/fantuan-browser/SKILL.md`: Universal Skill for AI agents
