@@ -13,9 +13,9 @@
 | **Extension Name（名称）** | `Quick BU`（与 `manifest.json` 一致，8/75 字符） |
 | **Category（类别）** | `Developer Tools`（开发者工具） |
 | **Primary Language（主要语言）** | `English`（可额外添加 `Chinese (Simplified)` 本地化） |
-| **Homepage URL（官网）** | `https://github.com/Niall-Young/quick-bu` |
-| **Support URL（支持网址）** | `https://github.com/Niall-Young/quick-bu/issues` |
-| **Privacy Policy URL（隐私政策网址）** | `https://github.com/Niall-Young/quick-bu/blob/main/PRIVACY.md`（push 后即生效） |
+| **Homepage URL（官网）** | `https://github.com/Niall-Young/fantuan-browser-use` |
+| **Support URL（支持网址）** | `https://github.com/Niall-Young/fantuan-browser-use/issues` |
+| **Privacy Policy URL（隐私政策网址）** | `https://github.com/Niall-Young/fantuan-browser-use/blob/main/PRIVACY.md`（push 后即生效） |
 
 ---
 
@@ -61,7 +61,7 @@ Traditional local CDP tools require enabling remote debugging, trigger annoying 
 GETTING STARTED
 1. Install this Chrome extension.
 2. Install the companion open-source CLI (`quick-bu`) from GitHub:
-   https://github.com/Niall-Young/quick-bu
+   https://github.com/Niall-Young/fantuan-browser-use
 3. Run `quick-bu status` — the extension icon badge will turn green ("ON") once connected.
 
 Note: When automating a managed tab, Chrome displays its standard non-blocking infobar ("Quick BU started debugging this browser"). It will not interrupt or switch your active tab.
@@ -92,7 +92,7 @@ Quick BU 将你本机的 AI Agent（如 Claude Code、Codex、Antigravity 或通
 快速开始：
 1. 安装本 Chrome 扩展。
 2. 从 GitHub 安装配套的开源本地 CLI（quick-bu）：
-   https://github.com/Niall-Young/quick-bu
+   https://github.com/Niall-Young/fantuan-browser-use
 3. 运行 `quick-bu status`，看到扩展图标显示绿色 “ON” 即表示桥接就绪。
 ```
 
@@ -159,12 +159,12 @@ Required solely to store the user's configured local bridge port number (default
 > 强烈建议在提审页面的 "Notes for reviewer"（审核备注）中填写以下说明，避免审核员因为本机未启动配套 CLI 而误判“扩展无响应/无法测试”。
 
 ```text
-Quick BU is a local companion extension for the open-source CLI `quick-bu` (https://github.com/Niall-Young/quick-bu).
+Quick BU is a local companion extension for the open-source CLI `quick-bu` (https://github.com/Niall-Young/fantuan-browser-use).
 
 How to test:
 1. Install the extension and click its toolbar icon. The popup shows the connection badge ("Disconnected" until the local daemon starts), a configurable local port (default 19222), active Tab Groups, "Reconnect", and "Cleanup All".
 2. Clone the open-source companion repo (Node.js >= 20, zero npm dependencies):
-   git clone https://github.com/Niall-Young/quick-bu.git
+   git clone https://github.com/Niall-Young/fantuan-browser-use.git quick-bu
    cd quick-bu
 3. Run:
    ./bin/quick-bu status

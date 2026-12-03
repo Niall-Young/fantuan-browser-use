@@ -1,6 +1,6 @@
 {
   "name": "quick-bu",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Silent, Tab-Group-isolated browser automation for AI agents via Chrome MV3 extension + local daemon + CLI",
   "type": "module",
   "bin": {
@@ -15,6 +15,6 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "repository": "Niall-Young/quick-bu",
+  "repository": "Niall-Young/fantuan-browser-use",
   "license": "MIT"
 }

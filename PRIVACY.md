@@ -30,7 +30,7 @@ The Extension requests only the Chrome APIs required for its single purpose:
 ## 4. Open Source & Contact
 
 The full source code is publicly auditable at:
-https://github.com/Niall-Young/quick-bu
+https://github.com/Niall-Young/fantuan-browser-use
 
 If you have any questions or privacy concerns, please open an issue at:
-https://github.com/Niall-Young/quick-bu/issues
+https://github.com/Niall-Young/fantuan-browser-use/issues

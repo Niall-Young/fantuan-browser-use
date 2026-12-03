@@ -97,7 +97,7 @@ quick-bu update
 | `QUICK_BU_SESSION` | `default` | 默认会话名（对应 `Quick BU` 或 `Quick BU:<session>` 分组） |
 | `QUICK_BU_STATE_DIR` | `~/.quick-bu` | 守护进程 PID 与日志目录 |
 | `QUICK_BU_IDLE_MS` | `600000` | 守护进程空闲自动退出时间（毫秒，默认 10 分钟；设为 `0` 可禁用自动退出） |
-| `QUICK_BU_REPO` | `Niall-Young/quick-bu` | `quick-bu update` 检查 GitHub Release 的仓库名 |
+| `QUICK_BU_REPO` | `Niall-Young/fantuan-browser-use` | `quick-bu update` 检查 GitHub Release 的仓库名 |
 
 ### 项目结构
 
@@ -216,7 +216,7 @@ quick-bu update
 | `QUICK_BU_SESSION` | `default` | Default session name (`Quick BU` or `Quick BU:<session>` Tab Group) |
 | `QUICK_BU_STATE_DIR` | `~/.quick-bu` | Directory for daemon PID and log files |
 | `QUICK_BU_IDLE_MS` | `600000` | Idle auto-shutdown timeout in ms (default 10 minutes; set `0` to disable) |
-| `QUICK_BU_REPO` | `Niall-Young/quick-bu` | GitHub repository checked by `quick-bu update` |
+| `QUICK_BU_REPO` | `Niall-Young/fantuan-browser-use` | GitHub repository checked by `quick-bu update` |
 
 ### Project Structure
 
