@@ -51,7 +51,7 @@ curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/mai
    如果你使用自己的工具管理 Skill，可传 `QUICK_BU_SKIP_SKILL=1` 仅安装 CLI（`quick-bu update` 也不会改写外部 Agent 的 Skill 目录）：
 
 ```sh
-QUICK_BU_SKIP_SKILL=1 curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | QUICK_BU_SKIP_SKILL=1 sh
 ```
 
    如果你已克隆本仓库进行本地开发，也可以直接运行：
@@ -187,7 +187,7 @@ curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/mai
    If you manage Skills with your own tool, pass `QUICK_BU_SKIP_SKILL=1` to install only the CLI (`quick-bu update` also leaves external agent Skill directories untouched):
 
 ```sh
-QUICK_BU_SKIP_SKILL=1 curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Niall-Young/fantuan-browser-use/main/scripts/install.sh | QUICK_BU_SKIP_SKILL=1 sh
 ```
 
    For local development from a cloned repository, run:
